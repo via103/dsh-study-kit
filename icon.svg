@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <title>Study team overview</title>
+  <g stroke="#3562a2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 27c-3.3-2.4-6.9-2.9-11-2.2V9.4c4.2-.8 7.8 0 11 2.3 3.2-2.3 6.8-3.1 11-2.3v15.4c-4.1-.7-7.7-.2-11 2.2Z"/>
+    <path d="M18 11.7V27M11 15c1.3.1 2.4.4 3.5 1M11 19c1.3.1 2.4.4 3.5 1m7-4c1.1-.6 2.2-.9 3.5-1m-3.5 5c1.1-.6 2.2-.9 3.5-1"/>
+  </g>
+</svg>

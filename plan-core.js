@@ -778,6 +778,19 @@ export function checkboxes(content) {
   return { done, open }
 }
 
+function hasNoTaskMarker(content) {
+  const marker = /^本周无(?:任务|\s*MVE)(?:\s*[:：]\s*\S.*)?$/u
+  return content.split('\n').some((line) => {
+    const text = line.trim().replace(/^[-*+]\s+/, '').replace(/^\*\*([^*]+)\*\*/u, '$1')
+    return marker.test(text)
+  })
+}
+
+/** 显式零任务说明与复选框清单互斥。规划看板与伴学注入共用这个判定。 */
+export function isNoTaskRecord(content, boxes = checkboxes(content)) {
+  return boxes.done.length === 0 && boxes.open.length === 0 && hasNoTaskMarker(content)
+}
+
 /**
  * 取某个「## 含关键词」小节里的列表条目（复选框行不算）。
  * 用来给每个会增长的区块单独封顶——只封一处等于没封。
@@ -1021,7 +1034,9 @@ export function analyzeSubject({ name: subName, dir, archiveRaw, taskRaw, today,
     age: ageDays(genStamp(taskRaw), today),
     done: boxes.done,
     open: boxes.open,
+    noTasks: isNoTaskRecord(taskRaw, boxes),
   }
+  if (state.task.noTasks) return state
   const taskAge = state.task.age
   if (taskAge !== undefined && taskAge >= TASK_MAX_AGE_DAYS) state.drift.push(`本周任务已 ${taskAge} 天未换（生成 ${state.task.stamp}）`)
   // 核心漂移信号：任务下发之后，该科档案有没有动过。
@@ -1151,9 +1166,16 @@ export function replanVerdict({ today, subjects, planRaw, planName = PLAN_NAME }
   let planAction = 'none'
 
   const taskWork = []
+  const plannedSubjects = plan.stamp && weekStart(plan.stamp) === weekStart(today)
+    ? new Set(mveCounts(planRaw).filter((entry) => entry.used > 0).map((entry) => entry.name))
+    : new Set()
   for (const s of subjects) {
     if (!s.task.exists) {
       taskWork.push(`${s.name}（未下发）`)
+      continue
+    }
+    if (s.task.noTasks) {
+      if (plannedSubjects.has(s.name)) taskWork.push(`${s.name}（周看板列有 MVE，请核对当前的无待办说明）`)
       continue
     }
     // 用「依据」而不是「生成日期」判断该不该重发。
@@ -1243,6 +1265,8 @@ function renderSubjectHead(subjects, tier) {
     }
     if (!s.task.exists) {
       lines.push('  本周任务 未下发')
+    } else if (s.task.noTasks) {
+      lines.push(`  本周任务 无待办记录（生成 ${s.task.stamp ?? '无日期'}）`)
     } else {
       const stampText = s.task.stamp ?? '无日期'
       const ageText = s.task.age === undefined ? '' : s.task.age <= 0 ? '（今天）' : `（${s.task.age} 天前）`
@@ -1640,7 +1664,13 @@ export function validateTask(content, { today, subjectName, archiveStamp: stampV
   }
   const boxes = checkboxes(content)
   const total = boxes.done.length + boxes.open.length
-  if (total === 0) return '本周任务至少要有一条「- [ ] 任务」形式的最小必做'
+  const noTasks = hasNoTaskMarker(content)
+  if (total === 0) {
+    return noTasks ? undefined : '本周任务至少要有一条最小必做。零任务时写「- 本周无任务：一句原因」'
+  }
+  if (noTasks || [...boxes.done, ...boxes.open].some(hasNoTaskMarker)) {
+    return '「本周无任务」请写成普通说明，不能和任务复选框混用'
+  }
   if (total > MAX_MVE_PER_SUBJECT) {
     return `本周任务有 ${total} 条，超过每科 ${MAX_MVE_PER_SUBJECT} 条上限。下发的是最小必做：砍到 ${MAX_MVE_PER_SUBJECT} 条以内`
   }

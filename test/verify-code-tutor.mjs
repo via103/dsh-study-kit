@@ -11,15 +11,15 @@
 // 上游漂移（workflow-ptc / tool-ralph）的那张网，0.1.7 这次又靠它确认了行数没漂。
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { declById, findPluginRow, personaPrefixOf, resolveRowName } from '../tools/presets.mjs'
+import * as companion from '../companion-core.js'
+import * as plan from '../plan-core.js'
+import * as suite from '../study-suite.js'
 
-const PLUGINS = 'C:/Users/Administrator/.dsh/study-plugins/'
-const ST = 'D:/Administrator/Documents/DSH/ST'
-
-const companion = await import(pathToFileURL(PLUGINS + 'companion-core.js').href)
-const plan = await import(pathToFileURL(PLUGINS + 'plan-core.js').href)
+const PLUGINS = fileURLToPath(new URL('..', import.meta.url))
+const ST = resolve(process.env.DSH_STUDY_ROOT ?? process.cwd())
 
 let pass = 0
 let fail = 0
@@ -107,16 +107,18 @@ console.log('\n④ 套件入口：文件在，且它点名的部件表认得')
   // 0.1.7 起行内声明的相对路径基准是**声明它的那一层**（profile 目录），不再是预设目录——
   // 所以这里不能用字面前缀比，要走同一个解析器（规则只有一份）。
   const res = row === undefined ? { ok: false } : resolveRowName(row.name, { baseDir: myDecl.baseDir })
-  check('study 行指向存在的套件文件', res.ok === true && res.target === join(PLUGINS, 'study-suite.js').replaceAll('\\', '/') || (res.ok === true && String(res.target).replaceAll('\\', '/').toLowerCase() === (PLUGINS + 'study-suite.js').toLowerCase()), `${row?.name} → ${res.target ?? res.detail}`)
+  const supportedEntry = res.kind === 'package'
+    ? ['@local/dsh-study', '@local/dsh-study/study-suite.js'].includes(row.name)
+    : [resolve(PLUGINS, 'study-suite.js'), resolve(PLUGINS, 'index.js')].includes(res.target)
+  check('study 行指向存在的套件入口', res.ok === true && supportedEntry, `${row?.name} → ${res.target ?? res.detail}`)
   const parts = row?.config?.parts
   check('  它点名了 parts 且非空', Array.isArray(parts) && parts.length > 0, JSON.stringify(parts))
   // 部件名必须在部件表里认得——**写错的名字会表现成"预设能开、但那个工具就是没有"，最难查**。
   // 这里直接调 apply 拿它的报错，比自己再抄一份部件名单可靠（规则只有一份）。
-  const suiteMod = await import(pathToFileURL(PLUGINS + 'study-suite.js').href)
   let err
-  try { await suiteMod.apply({ plugin: () => Promise.resolve() }, { parts }) } catch (e) { err = e.message }
+  try { await suite.apply({ plugin: () => Promise.resolve() }, { parts }) } catch (e) { err = e.message }
   check('  每个部件名都在部件表里', err === undefined, err)
-  check('  套件文件自己也导出 apply/name', typeof suiteMod.apply === 'function' && suiteMod.name === 'study-suite')
+  check('  套件文件自己也导出 apply/name', typeof suite.apply === 'function' && suite.name === 'study-suite')
 }
 
 console.log('\n⑤ 科目档案：过一遍真实守护与规划器')

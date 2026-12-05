@@ -1,24 +1,51 @@
 {
   "name": "@local/dsh-study",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "学习插件体系：四个协议文件 + 复习提纲 + 判题/编译/靶场工具 + 分层体检",
+  "description": "一人教研组：总规划、学科伴学工具、学习档案与会话待办",
   "engines": {
-    "dsh": ">=0.2.2-rc.1"
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
   },
   "exports": {
-    ".": "./study-suite.js",
+    ".": "./index.js",
     "./study-suite.js": "./study-suite.js",
     "./file-guard.js": "./file-guard.js",
+    "./client": "./overview/dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./*": "./*"
   },
+  "files": [
+    "index.js", "study-suite.js", "file-guard.js", "plan-core.js", "companion-core.js",
+    "study-judge.js", "code-run.js", "netsec-range.js", "cordis.patch.yml",
+    "new-subject.mjs", "new-companion.mjs", "run-all.mjs", "study-doctor.mjs", "failure-modes.json",
+    "docs/DESIGN.md", "specs/*.md", "templates/word-review-app.js", "templates/word-review.template.html",
+    "test/README.md", "test/*.mjs", "tools/*.mjs",
+    "overview/build.mjs", "overview/host-activity.js", "overview/src/*.js", "overview/src/*.css",
+    "overview/dist/client.js", "locale/en.json", "locale/zh.json", "icon.svg"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   },
   "scripts": {
+    "build": "node overview/build.mjs",
     "test": "node run-all.mjs",
     "test:fast": "node run-all.mjs --fast",
     "doctor": "node study-doctor.mjs",

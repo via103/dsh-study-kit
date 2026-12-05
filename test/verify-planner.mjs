@@ -3,12 +3,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { declById, personaPrefixOf } from '../tools/presets.mjs'
-
-const PLUGINS = '<study-plugins>/'
-const plan = await import(pathToFileURL(PLUGINS + 'plan-core.js').href)
-const core = await import(pathToFileURL(PLUGINS + 'companion-core.js').href)
+import * as plan from '../plan-core.js'
+import * as core from '../companion-core.js'
 
 let pass = 0
 let fail = 0
@@ -347,6 +344,10 @@ const staleTask = `# 本周任务\n\n生成: ${TODAY}\n依据: 学习档案 更�
 check('依据日期与档案不符被拒', /基准对不上/.test(plan.validateTask(staleTask, taskOpts) ?? ''), plan.validateTask(staleTask, taskOpts))
 check('4 条任务被拒', /超过每科 3 条上限/.test(plan.validateTask(`# 本周任务\n\n生成: ${TODAY}\n依据: 学习档案 更新于 ${engStamp}\n\n- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n`, taskOpts) ?? ''))
 check('0 条任务被拒', /至少要有一条/.test(plan.validateTask(`# 本周任务\n\n生成: ${TODAY}\n依据: 学习档案 更新于 ${engStamp}\n`, taskOpts) ?? ''))
+const noTask = `# 本周任务\n\n生成: ${TODAY}\n依据: 学习档案 更新于 ${engStamp}\n\n- 本周无任务：本周仅复盘\n`
+check('显式零任务说明通过', plan.isNoTaskRecord(noTask) && plan.validateTask(noTask, taskOpts) === undefined)
+check('零任务说明和勾选项互斥', plan.validateTask(`${noTask}- [ ] 快速复盘\n`, taskOpts) !== undefined)
+check('不把零任务说明写成勾选项', plan.validateTask(noTask.replace('- 本周无任务', '- [ ] 本周无任务'), taskOpts) !== undefined)
 check('超 2048 字节被拒', /超过 2048 字节上限/.test(plan.validateTask(`${goodTask}\n${'x'.repeat(3000)}`, taskOpts) ?? ''))
 // 「生成」日期错有两种，理由不同：未来日期是抄错日历，过于陈旧是任务过期。
 // （旧断言只查前一种文案，而 2020 年那种走的是后一种分支——2026-09-21 随 TASK_MAX_AGE_DAYS 一并改。）

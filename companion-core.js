@@ -20,7 +20,7 @@
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { archiveHygiene, archiveStamp, basisStamp, parseHandoffs, readProbe, writeHealth, COMPANION_NOTE_NAME, COMPANION_SECTION_PLAN } from './plan-core.js'
+import { archiveHygiene, archiveStamp, basisStamp, isNoTaskRecord, parseHandoffs, readProbe, writeHealth, COMPANION_NOTE_NAME, COMPANION_SECTION_PLAN } from './plan-core.js'
 
 export const name = 'companion-core'
 
@@ -577,6 +577,9 @@ function readText(abs, name) {
 
 /** 总规划下发的本周任务的注入块（头 + 正文）。 */
 function renderTask(body) {
+  if (isNoTaskRecord(body)) {
+    return `【本周安排·总规划说明】总规划在这份安排中未给本科下发必做事项。按学员的实际请求继续伴学，照常记录进展。\n\n${body}`
+  }
   return `【本周任务·总规划下发】这是「总规划」为本工作区下发的本周最小必做（MVE）。它**只读**：你可以也应当把完成的条目从「- [ ]」改成「- [x]」（只许勾选，改任务文字会被写入守护拒绝），其余一律不动。回执走 ${ARCHIVE_NAME}——周内取得进展照常更新它的进度/卡点/薄弱点，总规划靠档案的「更新于」日期判断本科这一周有没有动作；档案一直不动，就会在下一次周看板里变成一条漂移警报。\n\n${body}`
 }
 

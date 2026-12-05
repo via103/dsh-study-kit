@@ -1,0 +1,15 @@
+node_modules/
+.dsh/
+.health/
+.cache/
+.verify/
+coverage/
+backups/
+.env
+.env.*
+*.log
+*.tgz
+*.bak
+*.bak-*
+.DS_Store
+Thumbs.db
