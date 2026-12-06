@@ -2,15 +2,29 @@
 
 装上它，DSH 里会多一个「总规划」岗位，帮你把一周排开，给每科下发本周的最小任务。你可以在「一人教研组总览」查看各科的任务、沟通和会话，也可以从学科会话顶栏打开待办。学习进度保存在你的工作区，换会话仍能接上。
 
-## 一、安装
+## 一、安装与更新
 
-1. 打开 DSH → 侧边栏 **插件** → **添加插件**。
-2. 粘贴原仓库地址 `https://github.com/via103/dsh-study-kit`。
-3. 安装完成后，**完全退出 DSH 再打开**。
+### 从「发现」安装
 
-需要 DSH `>= 0.2.2-rc.5`，以及 Git 和可访问的 GitHub。安装流程会获取套件依赖。仓库包含已构建的客户端产物。
+1. 在 DSH 的「插件」页启用内置的「自定义插件索引」，然后打开「发现」。
+2. 选择「添加索引源」，粘贴 `https://raw.githubusercontent.com/via103/dsh-study-kit/main/plugin-index.json`。
+3. 找到「一人教研组」，点击「安装」。安装完成后完全退出 DSH，再打开。
 
-无法直接从 GitHub 安装时，从仓库下载 ZIP 并解压。在「添加插件」里填 `file:` 加上包含 `package.json` 的目录，例如 `file:D:/下载/dsh-study-kit-main`。
+后续有兼容的新版时，在同一索引里点击「更新」。DSH 会使用索引里固定的 Git 提交安装新版，并在更新失败时尝试恢复原版本。装好后可在插件详情的「来源」确认地址末尾保留了完整提交号。
+
+需要 DSH `>= 0.2.2-rc.5`、Git 和可访问的 GitHub。也可以在「插件 → 添加插件」里粘贴发行版对应的完整 Git 地址。固定到提交的安装可以从同一个索引接收更新。以下地址安装 `v0.2.0`。
+
+```text
+git+https://github.com/via103/dsh-study-kit.git#9d2fe163cc4893a6a1368606e0700e2f8948d912
+```
+
+### 已安装旧版
+
+原仓库地址、本地目录或 `.tgz` 都可用来安装。若现有来源是其中之一，切换到「发现」前，先在插件页记下当前的「来源」和版本，再卸载旧套件，按上面步骤安装一次。遇到问题可以用原来源装回。要恢复同一个 Git 版本，用该版的完整提交地址。自己维护的本地源码目录应保留，已有的预设也可能引用目录里的模块。
+
+整个过程使用原来的 DSH 配置档和学习文件夹。会话、自建预设、学习档案、任务和课程路线继续从原位置读取。若使用过定制版总览，可以在原配置档的 `cordis.patch.yml` 里保留 `study-overview` 的本地配置，包括专用岗位和工作区关联。
+
+GitHub Git 访问失败时，也可下载[发行页](https://github.com/via103/dsh-study-kit/releases)的 `.tgz`，在「添加插件」里填安装包的本机路径。
 
 ## 二、开始使用
 
@@ -35,6 +49,8 @@
 - **档案写不进去**。学习档案的上限是 6144 B、60 行。可请伴学收拢内容后再写。
 - **创造模式找不到规程**。请它读取插件目录下的 `specs/建岗规程.md`。桌面版通常安装在 `%USERPROFILE%\.dsh\profiles\desktop\node_modules\@local\dsh-study`。
 
-## 从源码构建
+## 从源码构建和发布
 
-`npm run build` 生成 `overview/dist/client.js`。从 GitHub 发布时提交生成文件，让套件可以直接安装。`npm pack --dry-run --ignore-scripts` 可查看发布包内容。
+`npm run build` 生成 `overview/dist/client.js`。提交生成文件，让套件可以直接从 GitHub 安装。`npm pack --dry-run --ignore-scripts` 可查看发布包内容。
+
+在 GitHub 推送新的版本标签并发布发行版后，运行 `node scripts/update-plugin-index.mjs vX.Y.Z`，再把更新后的 `plugin-index.json` 提交到 `main`。命令读取已发布的标签、包版本和 DSH 要求。每个版本固定到一个 Git 提交，后续更改使用新的版本号。
