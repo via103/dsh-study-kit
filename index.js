@@ -1,14 +1,13 @@
-import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { normalizeStudyBindings, OVERVIEW_SUBJECTS, STUDY_OVERVIEW_GLOBAL } from './overview/src/model.js'
+import { normalizeStudyBindings } from './overview/src/model.js'
 
 export const name = 'study-suite'
 
-const subjectBinding = z.strictObject({ folder: z.string(), preset: z.string() })
+const subjectBinding = z.strictObject({ folder: z.string(), preset: z.string(), metadataOnly: z.boolean().optional() })
 export const Config = z.looseObject({
   overview: z.boolean().optional(),
   studyRoot: z.string().optional(),
-  subjects: z.partialRecord(z.enum(OVERVIEW_SUBJECTS), subjectBinding).optional(),
+  subjects: z.record(z.string(), subjectBinding).optional(),
   operations: z.strictObject({
     workspace: z.string(), sessionId: z.string(), preset: z.string().optional(),
   }).optional(),
@@ -28,16 +27,6 @@ export async function apply(ctx, config) {
     const suite = await import('./study-suite.js')
     return suite.apply(ctx, config)
   }
-  const bindings = normalizeStudyBindings(config)
-  if (!bindings) return
-  // A different mapping must invalidate the checkpoint and any stale client signals.
-  const revision = createHash('sha256').update('study-overview:3\n').update(JSON.stringify(bindings)).digest('hex')
-  const activity = await import('./overview/host-activity.js')
-  await ctx.plugin(activity, { bindings, revision })
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  ctx.on('webserver/index-inject', (table, peer) => {
-    if (peer?.principal.kind === 'owner') {
-      table.push({ kind: 'global', name: STUDY_OVERVIEW_GLOBAL, value: { ...bindings, revision, timeZone } })
-    }
-  })
+  const overview = await import('./overview/host-overview.js')
+  await ctx.plugin(overview, { configured: normalizeStudyBindings(config) })
 }

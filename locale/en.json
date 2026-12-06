@@ -5,7 +5,8 @@
   },
   "copy": {
     "title": "Study team overview",
-    "overviewNotBound": "Follow the bundle instructions to configure the study root and subjects in study-overview, then restart DSH.",
+    "overviewNotBound": "Open a Planning conversation in your study folder to connect it to the overview.",
+    "overviewUnavailable": "The study workspace could not be loaded. Refresh to try again.",
     "description": "Explore the study team's roles and linked conversations.",
     "relationship": "Team relationships",
     "relationshipHint": "Select a card for tasks, coordination and sessions. The number on each subject card is its linked session count.",

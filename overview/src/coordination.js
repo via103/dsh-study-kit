@@ -74,7 +74,7 @@ export function weeklyTaskRows(entries, mode, today) {
   const rows = entries.filter(entry => entry.kind === 'task').flatMap(task => {
     const archiveDate = archives.get(task.subject);
     const freshness = weeklyTaskFreshness(task, archiveDate, today);
-    if (task.subject === 'netsec-tutor') {
+    if (task.metadataOnly || task.subject === 'netsec-tutor') {
       if (!task.total || (mode === 'pending' && task.checked === task.total)) return [];
       return [{ id: task.id, task, archiveDate, freshness }];
     }
@@ -149,7 +149,7 @@ export async function locateWeeklyTask(readEvents, sessionIds, version, itemInde
   return { status: 'missing', limited, denied, failed };
 }
 
-export function coordinationSources(selection, root, folders) {
+export function coordinationSources(selection, root, folders, bindings = {}) {
   const base = root.endsWith('/') ? root : `${root}/`;
   const notice = {
     kind: 'notice', owner: 'study-planner', path: `${base}变更记录.md`, source: '变更记录.md', limit: 24,
@@ -157,16 +157,17 @@ export function coordinationSources(selection, root, folders) {
   const englishFolder = folders['english-tutor'];
   const englishNorm = englishFolder ? [studyFile('guideline', 'english-tutor', englishFolder, '单词复习站规范.md', 8)] : [];
   const subjects = Object.entries(folders).filter(([id]) => id !== 'mind-companion');
-  const receiptSubjects = subjects.filter(([id]) => id !== 'netsec-tutor');
+  const metadataOnly = id => id === 'netsec-tutor' || bindings[id]?.metadataOnly === true;
+  const receiptSubjects = subjects.filter(([id]) => !metadataOnly(id));
 
   function studyFile(kind, subject, folder, name, limit, from) {
     const source = `${folder}/${name}`;
-    return { kind, subject, owner: subject, source, path: `${base}${source}`, limit, from };
+    return { kind, subject, owner: subject, source, path: `${base}${source}`, limit, from, metadataOnly: metadataOnly(subject) };
   }
   function coordinationFiles([subject, folder]) {
     return [
-      studyFile('task', subject, folder, '本周任务.md', subject === 'netsec-tutor' ? 32 : TASK_FILE_LINE_LIMIT),
-      studyFile('feedback', subject, folder, '学习档案.md', subject === 'netsec-tutor' ? 5 : 80),
+      studyFile('task', subject, folder, '本周任务.md', metadataOnly(subject) ? 32 : TASK_FILE_LINE_LIMIT),
+      studyFile('feedback', subject, folder, '学习档案.md', metadataOnly(subject) ? 5 : 80),
     ];
   }
   function receiptFiles(subject, from) {
@@ -186,7 +187,7 @@ export function coordinationSources(selection, root, folders) {
   if (Object.hasOwn(folders, selection)) {
     const receipts = selection === 'netsec-tutor'
       ? receiptFiles('python-tutor', folders[selection])
-      : receiptFiles(selection);
+      : metadataOnly(selection) ? [] : receiptFiles(selection);
     return [
       ...coordinationFiles([selection, folders[selection]]), ...receipts,
       ...(selection === 'english-tutor' ? englishNorm : []), notice,
@@ -254,7 +255,7 @@ export function parseCoordinationDocument(spec, page) {
     const date = documentDate(lines, TASK_ISSUED, lines.length);
     const basis = documentDate(lines, TASK_BASIS, lines.length);
     const items = weeklyTaskItems(lines);
-    const metadataOnly = spec.subject === 'netsec-tutor';
+    const metadataOnly = spec.metadataOnly || spec.subject === 'netsec-tutor';
     const explicitNoTask = items.length === 0 && page.eof ? lines.map(line =>
       line.trim().replace(/^[-*+]\s+/, '').replace(/^\*\*([^*]+)\*\*/u, '$1'),
     ).find(line => /^本周无(?:任务|\s*MVE)(?:\s*[:：]\s*\S.*)?$/u.test(line)) : undefined;
@@ -276,7 +277,7 @@ export function parseCoordinationDocument(spec, page) {
     if (!date && !items.length && !preview && !explicitNoTask) return [];
     return [entry(date, {
       basis, partial: !page.eof, total: items.length, checked: items.filter(item => item.checked).length,
-      items: metadataOnly ? [] : items,
+      metadataOnly, items: metadataOnly ? [] : items,
       noTask: Boolean(explicitNoTask),
       noTaskNote: explicitNoTask && !metadataOnly
         ? plainStudyLine(explicitNoTask.replace(/^本周无(?:任务|\s*MVE)\s*[:：]?\s*/u, '')) : '',
@@ -302,7 +303,7 @@ export function parseCoordinationDocument(spec, page) {
   if (spec.kind === 'feedback') {
     const date = documentDate(lines, ARCHIVE_UPDATED);
     if (!date) return [];
-    const excerpts = spec.subject === 'netsec-tutor' ? [] : feedbackExcerpt(lines).map(line => trimStudyLine(line, 210));
+    const excerpts = spec.metadataOnly || spec.subject === 'netsec-tutor' ? [] : feedbackExcerpt(lines).map(line => trimStudyLine(line, 210));
     return [entry(date, { preview: excerpts[0], excerpts })];
   }
 

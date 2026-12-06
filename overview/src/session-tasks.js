@@ -1,8 +1,10 @@
-function ConversationTaskEntry({ bindings, sessionId, useSessions, useWorkspaces, useSessionAccess, ...props }) {
+function ConversationTaskEntry({ useBindings, refreshBindings, sessionId, useSessions, useWorkspaces, useSessionAccess, ...props }) {
   const presetId = useSessions(snapshot => {
     const row = snapshot.byId?.[sessionId];
     return row?.origin === 'subagent' ? undefined : row?.projectionValues?.agentPreset;
   });
+  const { bindings } = useBindings();
+  React.useEffect(() => { if (presetId) void refreshBindings(); }, [presetId, sessionId, refreshBindings]);
   const subject = useWorkspaces(snapshot => taskSubjectForSession(snapshot, sessionId, presetId, bindings));
   const canRead = useSessionAccess(sessionId, 'workspaceFiles/read');
   if (!subject || !canRead || !props.readStudyFile) return null;
@@ -12,7 +14,7 @@ function ConversationTaskEntry({ bindings, sessionId, useSessions, useWorkspaces
 }
 
 function ConversationTaskPopover({ bindings, subject, sessionId, t, useSessionAccess, useResource, readStudyFile }) {
-  const files = React.useMemo(() => coordinationSources(subject, bindings.studyRoot, studyFolders(bindings))
+  const files = React.useMemo(() => coordinationSources(subject, bindings.studyRoot, studyFolders(bindings), bindings.subjects)
     .filter(spec => spec.kind === 'task' || spec.kind === 'feedback')
     .map(spec => {
       const bounded = spec.kind === 'feedback' ? { ...spec, limit: Math.min(8, spec.limit) } : spec;

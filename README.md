@@ -21,38 +21,17 @@
 
 套件自带「总规划」。每个学习者可以按自己的目标建学科预设。
 
-## 三、关联总览
+## 三、查看总览
 
-在当前 DSH profile 的 `cordis.patch.yml` 中追加以下覆盖行。Windows 桌面版默认路径是 `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml`。总规划会话使用随包的 `study-planner`，工作目录选学习根。每个 `folder` 填学习根下面的一级目录，`preset` 填已创建预设的实际 ID。
+从 DSH 左侧打开「一人教研组总览」。创建总规划后，插件会自动找到对应的学习工作区。请创造模式建好学科后，新卡片会随学科加入总览，打开总览或点击「刷新」就能查看。几门课可以共用一个预设，各课的任务与会话仍按自己的目录显示。
 
-```yaml
-- id: study-overview
-  config:
-    overview: true
-    studyRoot: 'D:/学习'
-    subjects:
-      math-tutor:
-        folder: '数学'
-        preset: 'math-tutor'
-      python-tutor:
-        folder: 'Python'
-        preset: 'code-tutor'
-```
-
-按需选用以下键，对应各张学科或岗位卡片。
-
-- `code-tutor`、`python-tutor`、`english-tutor`、`math-tutor`、`netsec-tutor`、`model-tutor`
-- `mind-companion`、`competition-coach`
-
-C 和 Python 可以共用一个预设 ID，各填自己的目录。已有专门的运维会话时，可在同一段 `config` 下添加 `operations: { workspace: 'D:/教研组维护', sessionId: 'session-实际会话ID', preset: 'cordis' }`。同一个预设的其他会话不会进入运维卡片。
-
-保存后完全退出 DSH 再打开，在左侧栏进入「一人教研组总览」。总览按工作区和会话记录的预设匹配。周任务与来源只在相应会话的文件权限允许时显示。边框和连线反映 DSH 的运行、等待以及已确认的任务下发、载入和跨岗位文件更新。
+点学科卡片查看待办、沟通和会话。学科会话顶栏也有「待办」。卡片边框反映会话的运行和等待状态，连线上短暂的光迹表示任务下发、任务载入或已记录的跨岗位更新。
 
 ## 四、常见问题
 
 - **新会话看不到「总规划」**。确认插件已启用，完全退出 DSH 后再打开。
 - **总规划再次询问基础信息**。检查会话工作目录是否有 `总规划.md`。
-- **学科会话未注入档案，或没有顶栏待办**。检查会话工作目录和预设 ID 是否与绑定一致，确认文件读取权限。
+- **学科会话没有顶栏待办**。确认它选的是对应的学科预设，工作目录在这门课的文件夹内，并允许读取学习文件。
 - **档案写不进去**。学习档案的上限是 6144 B、60 行。可请伴学收拢内容后再写。
 - **创造模式找不到规程**。请它读取插件目录下的 `specs/建岗规程.md`。桌面版通常安装在 `%USERPROFILE%\.dsh\profiles\desktop\node_modules\@local\dsh-study`。
 

@@ -48,8 +48,8 @@ function SessionRow({ session, status, t, useSessionAccess, openSession }) {
 }
 
 function groupTitle(group, t) {
-  if (group.id === 'code-tutor' || group.id === 'python-tutor') {
-    return `${group.folder} · ${group.preset?.name || t(group.id)}`;
+  if (group.sharedPreset) {
+    return group.preset?.name ? `${group.folder} · ${group.preset.name}` : group.folder;
   }
   return group.preset?.name || group.folder || t(group.id);
 }
@@ -74,7 +74,7 @@ function PresetGroup({ group, statuses, t, useSessionAccess, openSession, known 
   );
 }
 
-function usePresetRoster(allowed, remote, onConnectionReset) {
+function usePresetRoster(allowed, remote, onConnectionReset, bindingRevision) {
   const [roster, setRoster] = React.useState(EMPTY_ROSTER);
   React.useEffect(() => {
     if (!allowed) {
@@ -99,7 +99,7 @@ function usePresetRoster(allowed, remote, onConnectionReset) {
     const unsubscribe = onConnectionReset(load);
     void load();
     return () => { ++requested; unsubscribe(); };
-  }, [allowed, remote, onConnectionReset]);
+  }, [allowed, remote, onConnectionReset, bindingRevision]);
   return allowed ? roster : EMPTY_ROSTER;
 }
 
@@ -143,6 +143,7 @@ function paintConnections(canvas, nodes, connections, activeNode, focusLayer = f
 
   const canvasStyle = window.getComputedStyle(canvas);
   const compact = canvasStyle.getPropertyValue('--dstg-compact-branches').trim() === '1';
+  const subjectsTop = canvas.parentElement.querySelector('.dstg-subjects').getBoundingClientRect().top;
   const neutral = canvasStyle.color;
   const mark = focusLayer ? nodes.get(activeNode)?.querySelector('.dstg-mark') : null;
   const focusColor = mark ? window.getComputedStyle(mark).color : neutral;
@@ -151,13 +152,15 @@ function paintConnections(canvas, nodes, connections, activeNode, focusLayer = f
   for (const edge of connections) {
     const hot = touchesNode(edge, activeNode);
     if (focusLayer && !hot) continue;
-    const source = nodes.get(edge.from).getBoundingClientRect();
-    const target = nodes.get(edge.to).getBoundingClientRect();
-    const [start, controlA, controlB, end] = studyConnectionCurve(bounds, source, target, edge.from, edge.to, compact);
+    const source = nodes.get(edge.from)?.getBoundingClientRect();
+    const target = nodes.get(edge.to)?.getBoundingClientRect();
+    if (!source || !target) continue;
+    const curves = studyGraphCurves(bounds, source, target, edge.from, edge.to, compact, subjectsTop);
+    const end = curves.at(-1)[3];
 
     context.beginPath();
-    context.moveTo(...start);
-    context.bezierCurveTo(...controlA, ...controlB, ...end);
+    context.moveTo(...curves[0][0]);
+    for (const [, controlA, controlB, point] of curves) context.bezierCurveTo(...controlA, ...controlB, ...point);
     if (focusLayer) {
       context.globalAlpha = 0.18;
       context.lineWidth = 5;
@@ -232,12 +235,13 @@ function RelationshipGraph({ groups, otherGroups, hasOperations, selection, know
   });
   function groupNode(group, role) {
     const count = known ? group.sessions.length : undefined;
-    const programming = group.id === 'code-tutor' || group.id === 'python-tutor';
+    const markKey = `${group.id}Mark`;
+    const mark = Object.hasOwn(dictionaries.zh, markKey) ? t(markKey) : Array.from(group.folder).slice(0, 2).join('');
     return h('li', { key: group.id, className: 'dstg-subject' },
       h(OverviewNode, {
         ...interaction, ...nodeAppearance(group.id), id: group.id, role, title: groupTitle(group, t),
-        label: programming ? group.preset?.name || group.folder : undefined,
-        mark: t(`${group.id}Mark`), count,
+        label: group.sharedPreset ? group.folder : undefined,
+        mark, count,
         countLabel: count !== undefined ? t('sessionCount', { count }) : undefined,
       }),
     );
@@ -270,15 +274,17 @@ function RelationshipGraph({ groups, otherGroups, hasOperations, selection, know
 
 function ConfiguredOverview({
   bindings, t, useSessions, useSessionStatus, useWorkspaces, useSessionAccess, useRemoteAccess, useResource,
-  readPresets, readStudyFile, readEvents, onConnectionReset, openSession, close,
+  readPresets, readStudyFile, readEvents, onConnectionReset, openSession, close, refreshBindings,
 }) {
   const allowed = useRemoteAccess('agentPresets/list');
-  const roster = usePresetRoster(allowed, readPresets, onConnectionReset);
+  const roster = usePresetRoster(allowed, readPresets, onConnectionReset, bindings.revision);
   const sessionList = useSessions(wholeSnapshot);
   const sessionStatuses = useSessionStatus(wholeSnapshot);
   const workspaceList = useWorkspaces(wholeSnapshot);
   const roles = React.useMemo(() => buildOverview(roster.rows, sessionList, workspaceList, bindings), [roster, sessionList, workspaceList, bindings]);
-  const [selection, setSelection] = React.useState('planning');
+  const [requestedSelection, setSelection] = React.useState('planning');
+  const selection = roles.some(role => (role.id === requestedSelection && (role.id !== 'operations' || role.groups.length))
+    || role.groups.some(group => group.id === requestedSelection)) ? requestedSelection : 'planning';
   const [preferredView, setPreferredView] = React.useState('pending');
   const detailsRef = React.useRef(null);
   const graphRef = React.useRef(null);
@@ -339,6 +345,7 @@ function ConfiguredOverview({
             h('div', null, h('dt', null, t('presetCountLabel')), h('dd', null, roster.status === 'ready' ? presetCount : '—')),
             h('div', null, h('dt', null, t('sessionCountLabel')), h('dd', null, known ? sessionCount : '—')),
           ),
+          h('button', { className: 'dstg-close', type: 'button', onClick: refreshBindings }, t('commsRefresh')),
           h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
         ),
       ),
@@ -350,7 +357,7 @@ function ConfiguredOverview({
             selection, known, t, ...activity, onSelect: select,
           }),
           h(CoordinationPanel, {
-            key: selection, bindings, selection, sessionsBySubject, title, t, state: coordinationState,
+            key: `${bindings.revision}:${selection}`, bindings, selection, sessionsBySubject, title, t, state: coordinationState,
             preferredView, onViewChange: setPreferredView,
             useSessionAccess, useResource, readStudyFile, readEvents, onConnectionReset, openSession,
           }),
@@ -376,35 +383,77 @@ function ConfiguredOverview({
 }
 
 function Overview(props) {
-  if (props.bindings) return h(ConfiguredOverview, props);
-  const { t, close } = props;
+  const snapshot = props.useBindings();
+  const workspaceKey = props.useWorkspaces(snapshot => snapshot.items.map(workspace => `${workspace.id}:${workspace.sessionIds.length}`).join(';'));
+  React.useEffect(() => { void props.refreshBindings(); }, [props.refreshBindings, workspaceKey]);
+  React.useEffect(() => {
+    window.addEventListener('focus', props.refreshBindings);
+    return () => window.removeEventListener('focus', props.refreshBindings);
+  }, [props.refreshBindings]);
+  if (snapshot.bindings) return h(ConfiguredOverview, { ...props, bindings: snapshot.bindings });
+  const { t, close, refreshBindings } = props;
   return h('div', { className: 'dstg-page' },
     h('style', null, styles),
     h('div', { className: 'dstg-inner' },
       h('section', { className: 'dstg-panel', 'aria-labelledby': `${PANEL}:setup-title` },
         h('header', { className: 'dstg-panel-header' },
           h('h1', { id: `${PANEL}:setup-title` }, t('title')),
-          h('p', null, t('overviewNotBound')),
-          h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
+          h('p', { role: 'status' }, t(snapshot.status === 'loading' ? 'loading' : snapshot.status === 'error' ? 'overviewUnavailable' : 'overviewNotBound')),
+          h('div', { className: 'dstg-header-actions' },
+            h('button', { className: 'dstg-close', type: 'button', onClick: refreshBindings }, t('commsRefresh')),
+            h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
+          ),
         ),
       ),
     ),
   );
 }
 
-function readOverviewBindings() {
-  const value = globalThis[STUDY_OVERVIEW_GLOBAL];
-  if (!value || typeof value.revision !== 'string' || !/^[a-f0-9]{64}$/u.test(value.revision)) return null;
-  try {
-    const bindings = normalizeStudyBindings(value);
-    if (!bindings) return null;
-    const timeZone = typeof value.timeZone === 'string' ? value.timeZone : undefined;
-    // Constructing the formatter here rejects invalid time zones before mounting.
-    new Intl.DateTimeFormat('sv-SE', { timeZone });
-    return { ...bindings, revision: value.revision, timeZone };
-  } catch {
-    return null;
+function decodeOverviewBindings(value) {
+  if (value === null) return null;
+  if (typeof value?.revision !== 'string' || !/^[a-f0-9]{64}$/u.test(value.revision)) throw new Error('Invalid study overview revision');
+  const bindings = normalizeStudyBindings(value);
+  if (!bindings) throw new Error('Missing study overview bindings');
+  const timeZone = typeof value.timeZone === 'string' ? value.timeZone : undefined;
+  new Intl.DateTimeFormat('sv-SE', { timeZone });
+  return { ...bindings, revision: value.revision, timeZone };
+}
+
+function studyBindingStore(ctx) {
+  const lifetime = new AbortController();
+  const listeners = new Set();
+  let snapshot = { status: 'loading', bindings: null };
+  let pending;
+  function publish(status, bindings) {
+    if (lifetime.signal.aborted || (status === snapshot.status && bindings?.revision === snapshot.bindings?.revision)) return;
+    snapshot = { status, bindings };
+    for (const listener of listeners) listener();
   }
+  function refreshBindings() {
+    if (lifetime.signal.aborted) return;
+    pending ??= (async () => {
+      try {
+        const transport = globalThis.__DSH_TRANSPORT__;
+        const options = { method: 'GET', signal: lifetime.signal };
+        const response = transport?.fetch ? await transport.fetch(STUDY_OVERVIEW_ROUTE, options)
+          : await fetch(STUDY_OVERVIEW_ROUTE, options);
+        if (!response.ok) throw new Error('Study overview is unavailable');
+        const { bindings } = await response.json();
+        publish('ready', decodeOverviewBindings(bindings));
+      } catch {
+        publish('error', null);
+      }
+    })().finally(() => { pending = undefined; });
+    return pending;
+  }
+  const subscribe = listener => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  const getSnapshot = () => snapshot;
+  ctx.on('connection/reset', () => { if (listeners.size > 0) void refreshBindings(); });
+  ctx.effect(() => () => lifetime.abort(), `${PACKAGE}: study overview bindings`);
+  return { refreshBindings, useBindings: () => React.useSyncExternalStore(subscribe, getSnapshot) };
 }
 
 return {
@@ -416,8 +465,9 @@ return {
     const { layout } = ctx;
     ctx.effect(() => ctx.locale.register(NS, dictionaries), `${PACKAGE}: dictionaries`);
     const t = ctx.locale.bind(NS);
+    const bindings = studyBindingStore(ctx);
     const face = {
-      bindings: readOverviewBindings(),
+      ...bindings,
       readPresets: ctx.remote.agentPresets,
       readStudyFile: ctx.remote.workspaceFiles && ((sessionId, path, limit, signal) =>
         ctx.remote.workspaceFiles.read(sessionId, path, { limit }, signal)),
@@ -430,7 +480,7 @@ return {
     };
     ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
       name: 'conversation.session.header.utilities', id: `${PACKAGE}:weekly-tasks`, order: -6,
-      locale: NS, inject: () => ({ bindings: face.bindings, readStudyFile: face.readStudyFile }),
+      locale: NS, inject: () => ({ ...bindings, readStudyFile: face.readStudyFile }),
     }, ConversationTaskEntry));
     ctx.slots.inject('main', function* () {
       yield ctx.slots.register({ name: 'main', key: PANEL, locale: NS, inject: () => face }, Overview);

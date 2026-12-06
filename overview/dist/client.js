@@ -6,7 +6,8 @@ window.__ModuleLoader__.load({
     const dictionaries = {
       "en": {
         "title": "Study team overview",
-        "overviewNotBound": "Follow the bundle instructions to configure the study root and subjects in study-overview, then restart DSH.",
+        "overviewNotBound": "Open a Planning conversation in your study folder to connect it to the overview.",
+        "overviewUnavailable": "The study workspace could not be loaded. Refresh to try again.",
         "description": "Explore the study team's roles and linked conversations.",
         "relationship": "Team relationships",
         "relationshipHint": "Select a card for tasks, coordination and sessions. The number on each subject card is its linked session count.",
@@ -127,7 +128,8 @@ window.__ModuleLoader__.load({
       },
       "zh": {
         "title": "一人教研组总览",
-        "overviewNotBound": "尚未关联工作区。请按套件说明填写 study-overview 的学习根和学科绑定，再重启 DSH。",
+        "overviewNotBound": "先在学习目录里开启一个「总规划」会话，总览会自动关联学习工作区。",
+        "overviewUnavailable": "暂时无法读取学习工作区，请刷新。",
         "description": "查看教研组各岗位的分工和关联会话。",
         "relationship": "岗位关系",
         "relationshipHint": "点击卡片查看任务、沟通和会话。卡片右侧数字为关联会话数。",
@@ -247,13 +249,14 @@ window.__ModuleLoader__.load({
         "cordis": "创造模式"
       }
     };
-    const styles = ".dstg-page {\n  min-width: 0;\n  min-height: 0;\n  flex: 1 1 auto;\n  overflow: auto;\n  box-sizing: border-box;\n  padding: max(24px, var(--dsh-frame-top-clearance, 0px)) clamp(14px, 2.6vw, 40px) 36px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-base);\n  container-type: inline-size;\n}\n.dstg-inner {\n  display: grid;\n  gap: 20px;\n  max-width: 1460px;\n  margin-inline: auto;\n}\n.dstg-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 14px 24px;\n  padding: 16px 20px;\n  padding-inline-start: max(20px, var(--dsh-frame-leading-clearance, 0px));\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: linear-gradient(110deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-alias-bg-layer-1)), var(--dsw-alias-bg-layer-1) 64%);\n}\n.dstg-heading, .dstg-header-actions, .dstg-stats { display: flex; align-items: center; }\n.dstg-heading { flex: 1 1 300px; min-width: 0; gap: 14px; }\n.dstg-heading h1 { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 650; }\n.dstg-heading p, .dstg-panel-header p, .dstg-status {\n  margin: 5px 0 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.55;\n}\n.dstg-book, .dstg-mark {\n  flex: none;\n  display: inline-grid;\n  place-items: center;\n  border: 1px solid color-mix(in srgb, var(--dstg-accent, var(--dsw-alias-brand-primary)) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dstg-accent, var(--dsw-alias-brand-primary)) 18%, var(--dsw-alias-bg-layer-1));\n  border-radius: 8px;\n}\n.dstg-book { width: 44px; height: 44px; color: var(--dsw-alias-brand-primary); }\n.dstg-mark {\n  box-sizing: border-box;\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  color: color-mix(in srgb, var(--dstg-accent) 74%, var(--dsw-alias-label-primary));\n  font-size: 11px;\n  font-weight: 650;\n  line-height: 1;\n}\n.dstg-header-actions { flex-wrap: wrap; gap: 12px; }\n.dstg-stats { margin: 0; gap: 6px; }\n.dstg-stats > div {\n  padding: 6px 10px;\n  min-width: 66px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n.dstg-stats dt { font-size: 11px; color: var(--dsw-alias-label-secondary); }\n.dstg-stats dd { margin: 2px 0 0; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.dstg-status { margin: 0; }\n.dstg-close {\n  min-height: 36px;\n  padding: 6px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.dstg-dashboard {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) clamp(184px, 16cqi, 220px);\n  gap: 14px;\n  align-items: start;\n}\n.dstg-panel { min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }\n.dstg-panel-header { padding: 15px 18px; }\n.dstg-panel-header h2 { margin: 0; font-size: 16px; font-weight: 650; }\n.dstg-graph {\n  container-type: inline-size;\n  --dstg-graph-inset: clamp(14px, 3cqi, 30px);\n  --dstg-accent: var(--dsw-alias-brand-primary);\n}\n.dstg-graph .dstg-panel-header { border-bottom: 1px solid var(--dsw-alias-border-l1); }\n.dstg-diagram { position: relative; isolation: isolate; }\n.dstg-network {\n  position: relative;\n  display: grid;\n  grid-template-columns: repeat(20, minmax(0, 1fr));\n  row-gap: clamp(30px, 4.2cqi, 38px);\n  padding: 24px var(--dstg-graph-inset);\n  background: color-mix(in srgb, var(--dsw-alias-bg-base) 70%, var(--dsw-alias-bg-layer-1));\n}\n.dstg-connections, .dstg-branch-focus, .dstg-signals {\n  position: absolute;\n  inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.dstg-connections, .dstg-branch-focus {\n  z-index: 0;\n  color: var(--dsw-alias-label-secondary);\n  transition: opacity 180ms ease;\n}\n.dstg-branch-focus { z-index: 1; opacity: 0; }\n.dstg-network[data-preview] .dstg-connections { opacity: .32; }\n.dstg-network[data-preview] .dstg-branch-focus { opacity: 1; }\n.dstg-signals { z-index: 2; }\n.dstg-diagram .dstg-node, .dstg-diagram .dstg-other h3 { position: relative; z-index: 3; }\n.dstg-network > .dstg-node { justify-self: center; max-inline-size: 216px; }\n.dstg-network > [data-graph-node=\"planning\"] { grid-area: 1 / 3 / 2 / 9; }\n.dstg-network[data-solo] > [data-graph-node=\"planning\"] { grid-column: 6 / 16; }\n.dstg-network > [data-graph-node=\"operations\"] { grid-area: 1 / 13 / 2 / 19; }\n.dstg-network > [data-graph-node=\"tutoring\"] { grid-area: 2 / 8 / 3 / 14; }\n.dstg-page [data-role=\"planning\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .75) calc(h + 108));\n}\n.dstg-page [data-role=\"operations\"] { --dstg-accent: var(--dsw-alias-state-warn-primary); }\n.dstg-page [data-role=\"tutoring\"] { --dstg-accent: var(--dsw-alias-state-success-primary); }\n.dstg-page [data-graph-node=\"code-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .77) calc(h + 78));\n}\n.dstg-page [data-graph-node=\"english-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .79) calc(h + 49));\n}\n.dstg-page [data-graph-node=\"netsec-tutor\"] { --dstg-accent: var(--dsw-alias-state-error-primary); }\n.dstg-page [data-graph-node=\"model-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .73) calc(h + 151));\n}\n.dstg-node {\n  --dstg-tint: 10%;\n  --dstg-edge-tint: 31%;\n  --dstg-top-tint: 78%;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: clamp(4px, .65cqi, 8px);\n  width: 100%;\n  min-width: 0;\n  min-height: 46px;\n  padding: 8px clamp(5px, .9cqi, 10px);\n  border: 1px solid color-mix(in srgb, var(--dstg-accent) var(--dstg-edge-tint), var(--dsw-alias-border-l2));\n  border-top: 2px solid color-mix(in srgb, var(--dstg-accent) var(--dstg-top-tint), var(--dsw-alias-border-l2));\n  border-radius: 8px;\n  background-color: color-mix(in srgb, var(--dstg-accent) var(--dstg-tint), var(--dsw-alias-bg-layer-1));\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;\n}\n.dstg-node[data-branch=\"muted\"] { --dstg-tint: 3%; --dstg-edge-tint: 12%; --dstg-top-tint: 36%; }\n.dstg-node[data-branch=\"related\"] { --dstg-tint: 14%; --dstg-edge-tint: 48%; }\n.dstg-node[aria-pressed=\"true\"] {\n  --dstg-tint: 15%;\n  --dstg-edge-tint: 64%;\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dstg-accent) 25%, transparent);\n}\n.dstg-node[data-branch=\"focus\"] {\n  --dstg-tint: 21%;\n  --dstg-edge-tint: 84%;\n  --dstg-top-tint: 100%;\n  box-shadow: 0 3px 14px color-mix(in srgb, var(--dstg-accent) 19%, transparent);\n}\n@property --dstg-motion-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n.dstg-node::before, .dstg-node::after {\n  content: \"\";\n  position: absolute;\n  inset: -1px;\n  box-sizing: border-box;\n  border-radius: inherit;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 220ms ease;\n  animation-play-state: paused;\n}\n.dstg-node::before {\n  padding: 2px;\n  background: conic-gradient(from var(--dstg-motion-angle), transparent 0deg 168deg,\n    color-mix(in srgb, var(--dstg-accent) 32%, transparent) 211deg,\n    var(--dstg-accent) 298deg,\n    color-mix(in srgb, var(--dstg-accent) 66%, var(--dsw-alias-label-primary)) 330deg,\n    transparent 360deg);\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n  animation: dstg-travel 2.65s linear infinite paused;\n}\n.dstg-node::after {\n  border: 2px solid var(--dsw-alias-state-warn-primary);\n  animation: dstg-attention 2.3s ease-in-out infinite paused;\n}\n.dstg-node[data-motion=\"running\"]::before,\n.dstg-node[data-motion=\"waiting\"]::after { opacity: 1; animation-play-state: running; }\n@keyframes dstg-travel { to { --dstg-motion-angle: 360deg; } }\n@keyframes dstg-attention {\n  0%, 100% {\n    border-color: var(--dsw-alias-state-warn-primary);\n    box-shadow: 0 0 10px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);\n  }\n  50% {\n    border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, transparent);\n    box-shadow: 0 0 3px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);\n  }\n}\n.dstg-node-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 13px;\n  font-weight: 650;\n}\n.dstg-network > .dstg-node .dstg-node-title { font-size: 14px; }\n.dstg-node-count {\n  flex: none;\n  min-inline-size: 2ch;\n  text-align: end;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n}\n.dstg-graph-cell { display: grid; gap: 12px; min-width: 0; }\n.dstg-subjects, .dstg-other-nodes, .dstg-sessions { margin: 0; padding: 0; list-style: none; }\n.dstg-subjects, .dstg-other-nodes {\n  display: grid;\n  grid-template-columns: repeat(6, minmax(0, 1fr));\n  gap: 10px;\n}\n.dstg-subjects { grid-area: 3 / 1 / 4 / -1; }\n.dstg-subject { display: grid; min-width: 0; }\n.dstg-page [data-graph-node=\"python-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .75) calc(h + 115));\n}\n.dstg-page [data-graph-node=\"mind-companion\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .69) calc(h + 186));\n}\n.dstg-page [data-graph-node=\"competition-coach\"] {\n  --dstg-accent: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-state-error-primary));\n}\n.dstg-other {\n  display: grid;\n  gap: 7px;\n  padding: 10px var(--dstg-graph-inset) 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n.dstg-other h3 { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 550; }\n\n.dstg-comms { container-type: inline-size; }\n.dstg-comms-header {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 10px;\n  padding: 9px 14px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n.dstg-comms-header h2 { margin: 0; font-size: 14px; font-weight: 650; scroll-margin-block-start: 12px; }\n.dstg-comms-scope { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; color: var(--dsw-alias-label-secondary); }\n.dstg-comms-action {\n  padding: 4px 7px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 5px;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n.dstg-comms-list { margin: 0; padding: 0 14px; list-style: none; }\n.dstg-comms-list[data-expanded] {\n  max-block-size: clamp(8rem, 32dvh, 16rem);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  scrollbar-gutter: stable;\n}\n.dstg-comms-row { padding: 6px 0; font-size: 13px; line-height: 1.45; }\n.dstg-comms-row + .dstg-comms-row { border-top: 1px solid var(--dsw-alias-border-l1); }\n.dstg-comms-line {\n  display: grid;\n  grid-template-columns: 6ch minmax(7.8rem, 0.19fr) minmax(0, 1fr);\n  align-items: baseline;\n  gap: 2px 10px;\n}\n.dstg-comms-list[data-expanded] .dstg-comms-line { grid-template-columns: 11ch minmax(7.8rem, 0.19fr) minmax(0, 1fr); }\n.dstg-comms-line :is(time, .dstg-comms-date) { color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }\n.dstg-comms-direction { font-weight: 550; }\n.dstg-comms-line :is(.dstg-comms-direction, .dstg-comms-message) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-comms-list[data-expanded] :is(.dstg-comms-direction, .dstg-comms-message) { white-space: normal; overflow-wrap: anywhere; }\n.dstg-comms-evidence { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-comms-evidence ul { flex-basis: 100%; margin: 0 0 3px; padding-inline-start: 18px; overflow-wrap: anywhere; }\n.dstg-comms-source { overflow-wrap: anywhere; }\n.dstg-comms-status { margin: 7px 14px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-comms:focus-visible, .dstg-comms :is(button, ul, h3):focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.dstg-study-heading {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n.dstg-study-views {\n  display: inline-flex;\n  flex-wrap: wrap;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.dstg-study-views button {\n  padding: 4px 9px;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n.dstg-study-views button[aria-pressed='true'] {\n  border-color: var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 650;\n}\n.dstg-tasks[data-expanded][data-detail-open] { max-block-size: clamp(12rem, 45dvh, 25rem); }\n.dstg-task-entry { padding-block: 0; }\n.dstg-task-row {\n  display: grid;\n  grid-template-columns: 5ch minmax(2rem, max-content) minmax(0, 1fr) auto auto;\n  align-items: center;\n  gap: 4px 10px;\n  box-sizing: border-box;\n  min-height: 35px;\n  padding-block: 6px;\n}\n.dstg-task-row > time { color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }\n.dstg-task-subject { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }\n.dstg-task-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-task-entry[data-active] .dstg-task-summary { white-space: normal; overflow-wrap: anywhere; font-weight: 650; }\n.dstg-task-states { display: flex; justify-content: end; flex-wrap: wrap; gap: 4px; }\n.dstg-task-state {\n  padding: 1px 5px;\n  border-radius: 4px;\n  color: var(--dsw-alias-label-secondary);\n  background: var(--dsw-alias-bg-layer-2);\n  font-size: 11px;\n  white-space: nowrap;\n}\n.dstg-task-state[data-state='checked'] { color: var(--dsw-alias-state-success-primary); }\n.dstg-task-state:is([data-state='reissue'], [data-state='expired']) { color: var(--dsw-alias-state-warn-primary); }\n.dstg-task-locate { justify-self: end; white-space: nowrap; }\n.dstg-task-locate[aria-expanded='true'] { border-color: var(--dsw-alias-brand-primary); }\n.dstg-task-detail {\n  display: grid;\n  gap: 8px;\n  margin: 0 0 7px;\n  padding: 9px 11px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n  overflow-wrap: anywhere;\n}\n.dstg-task-description { margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }\n.dstg-task-evidence { display: grid; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-task-description + .dstg-task-evidence { border-top: 1px solid var(--dsw-alias-border-l2); padding-block-start: 7px; }\n.dstg-task-attribution { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; }\n.dstg-task-attribution strong, .dstg-task-attribution button { color: var(--dsw-alias-label-primary); }\n.dstg-task-note { margin: 0; }\n@media (hover: hover) {\n  .dstg-study-views button:hover, .dstg-task-locate:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }\n}\n@container (max-width: 520px) {\n  .dstg-task-row { grid-template-columns: 5ch minmax(0, 1fr) auto; }\n  .dstg-task-summary { grid-column: 1 / 3; grid-row: 2; }\n  .dstg-task-locate { grid-column: 3; grid-row: 2; }\n}\n@container (max-width: 520px) {\n  .dstg-comms-list .dstg-comms-line,\n  .dstg-comms-list[data-expanded] .dstg-comms-line { grid-template-columns: auto minmax(0, 1fr); }\n  .dstg-comms-message { grid-column: 1 / -1; }\n}\n\n.dstg-details {\n  box-sizing: border-box;\n  max-block-size: max(12rem, calc(100dvh - max(24px, var(--dsh-frame-top-clearance, 0px)) - 10rem));\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  scrollbar-gutter: stable;\n  scroll-margin-block: 12px;\n  scroll-padding-block-start: 4.5rem;\n}\n.dstg-details .dstg-panel-header {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 1;\n  display: grid;\n  gap: 3px;\n  padding: 10px 11px 9px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n  background: var(--dsw-alias-bg-layer-1);\n}\n.dstg-details .dstg-panel-header h2 { overflow-wrap: anywhere; font-size: 15px; }\n.dstg-preset { padding: 8px; }\n.dstg-rail-hint { margin: 0; padding: 10px 11px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.5; }\n.dstg-workspace-title {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n  font-size: 13px;\n  font-weight: 600;\n}\n.dstg-workspace-title .dstg-meta { flex: none; }\n.dstg-workspace-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-meta { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 400; }\n.dstg-empty { margin: 8px 4px 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }\n.dstg-sessions { margin-top: 4px; }\n.dstg-session + .dstg-session { border-top: 1px solid var(--dsw-alias-border-l1); }\n.dstg-open {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 38px;\n  padding: 7px 9px;\n  border: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  text-align: start;\n  cursor: pointer;\n}\n.dstg-open:disabled { cursor: default; color: var(--dsw-alias-label-secondary); }\n.dstg-session-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.dstg-open::before {\n  content: \"\";\n  position: absolute;\n  inset-inline-start: 1px;\n  inset-block: calc(50% - 7px);\n  inline-size: 3px;\n  border-radius: 2px;\n  background: var(--dsw-alias-brand-primary);\n  opacity: 0;\n  transition: opacity 220ms ease, background-color 220ms ease;\n  pointer-events: none;\n}\n.dstg-open[data-motion]::before { opacity: 1; }\n.dstg-open[data-motion=\"waiting\"]::before { background: var(--dsw-alias-state-warn-primary); }\n.dstg-arrow { flex: none; color: var(--dsw-alias-label-secondary); }\n.dstg-page :is(.dstg-node, .dstg-open, .dstg-close, .dstg-details):focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n.dstg-open:focus-visible { outline-offset: -2px; }\n@media (hover: hover) {\n  .dstg-open:not(:disabled):hover, .dstg-close:hover { background: var(--dsw-alias-bg-layer-2); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .dstg-node, .dstg-node::before, .dstg-node::after, .dstg-connections, .dstg-branch-focus { transition: none; animation: none; }\n  .dstg-node::before { background: var(--dstg-accent); }\n}\n@container (max-width: 860px) {\n  .dstg-dashboard { grid-template-columns: minmax(0, 1fr); }\n}\n@container (max-width: 940px) {\n  .dstg-network { --dstg-compact-branches: 1; }\n  .dstg-subjects, .dstg-other-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 6cqi, 36px); }\n}\n@container (max-width: 560px) {\n  .dstg-network { row-gap: 29px; padding-block: 19px; }\n  .dstg-network > [data-graph-node=\"planning\"] { grid-column: 2 / 10; }\n  .dstg-network > [data-graph-node=\"operations\"] { grid-column: 12 / 20; }\n  .dstg-network > [data-graph-node=\"tutoring\"] { grid-column: 6 / 16; }\n  .dstg-mark { width: 21px; height: 21px; }\n  .dstg-node-count { font-size: 11px; }\n}\n";
+    const styles = ".dstg-page {\n  min-width: 0;\n  min-height: 0;\n  flex: 1 1 auto;\n  overflow: auto;\n  box-sizing: border-box;\n  padding: max(24px, var(--dsh-frame-top-clearance, 0px)) clamp(14px, 2.6vw, 40px) 36px;\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-base);\n  container-type: inline-size;\n}\n.dstg-inner {\n  display: grid;\n  gap: 20px;\n  max-width: 1460px;\n  margin-inline: auto;\n}\n.dstg-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 14px 24px;\n  padding: 16px 20px;\n  padding-inline-start: max(20px, var(--dsh-frame-leading-clearance, 0px));\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: linear-gradient(110deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-alias-bg-layer-1)), var(--dsw-alias-bg-layer-1) 64%);\n}\n.dstg-heading, .dstg-header-actions, .dstg-stats { display: flex; align-items: center; }\n.dstg-heading { flex: 1 1 300px; min-width: 0; gap: 14px; }\n.dstg-heading h1 { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 650; }\n.dstg-heading p, .dstg-panel-header p, .dstg-status {\n  margin: 5px 0 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.55;\n}\n.dstg-book, .dstg-mark {\n  flex: none;\n  display: inline-grid;\n  place-items: center;\n  border: 1px solid color-mix(in srgb, var(--dstg-accent, var(--dsw-alias-brand-primary)) 45%, var(--dsw-alias-border-l2));\n  background: color-mix(in srgb, var(--dstg-accent, var(--dsw-alias-brand-primary)) 18%, var(--dsw-alias-bg-layer-1));\n  border-radius: 8px;\n}\n.dstg-book { width: 44px; height: 44px; color: var(--dsw-alias-brand-primary); }\n.dstg-mark {\n  box-sizing: border-box;\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  color: color-mix(in srgb, var(--dstg-accent) 74%, var(--dsw-alias-label-primary));\n  font-size: 11px;\n  font-weight: 650;\n  line-height: 1;\n}\n.dstg-header-actions { flex-wrap: wrap; gap: 12px; }\n.dstg-stats { margin: 0; gap: 6px; }\n.dstg-stats > div {\n  padding: 6px 10px;\n  min-width: 66px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n.dstg-stats dt { font-size: 11px; color: var(--dsw-alias-label-secondary); }\n.dstg-stats dd { margin: 2px 0 0; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.dstg-status { margin: 0; }\n.dstg-close {\n  min-height: 36px;\n  padding: 6px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.dstg-dashboard {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) clamp(184px, 16cqi, 220px);\n  gap: 14px;\n  align-items: start;\n}\n.dstg-panel { min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); }\n.dstg-panel-header { padding: 15px 18px; }\n.dstg-panel-header h2 { margin: 0; font-size: 16px; font-weight: 650; }\n.dstg-graph {\n  container-type: inline-size;\n  --dstg-graph-inset: clamp(14px, 3cqi, 30px);\n  --dstg-accent: var(--dsw-alias-brand-primary);\n}\n.dstg-graph .dstg-panel-header { border-bottom: 1px solid var(--dsw-alias-border-l1); }\n.dstg-diagram { position: relative; isolation: isolate; }\n.dstg-network {\n  position: relative;\n  display: grid;\n  grid-template-columns: repeat(20, minmax(0, 1fr));\n  row-gap: clamp(30px, 4.2cqi, 38px);\n  padding: 24px var(--dstg-graph-inset);\n  background: color-mix(in srgb, var(--dsw-alias-bg-base) 70%, var(--dsw-alias-bg-layer-1));\n}\n.dstg-connections, .dstg-branch-focus, .dstg-signals {\n  position: absolute;\n  inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n}\n.dstg-connections, .dstg-branch-focus {\n  z-index: 0;\n  color: var(--dsw-alias-label-secondary);\n  transition: opacity 180ms ease;\n}\n.dstg-branch-focus { z-index: 1; opacity: 0; }\n.dstg-network[data-preview] .dstg-connections { opacity: .32; }\n.dstg-network[data-preview] .dstg-branch-focus { opacity: 1; }\n.dstg-signals { z-index: 2; }\n.dstg-diagram .dstg-node, .dstg-diagram .dstg-other h3 { position: relative; z-index: 3; }\n.dstg-network > .dstg-node { justify-self: center; max-inline-size: 216px; }\n.dstg-network > [data-graph-node=\"planning\"] { grid-area: 1 / 3 / 2 / 9; }\n.dstg-network[data-solo] > [data-graph-node=\"planning\"] { grid-column: 6 / 16; }\n.dstg-network > [data-graph-node=\"operations\"] { grid-area: 1 / 13 / 2 / 19; }\n.dstg-network > [data-graph-node=\"tutoring\"] { grid-area: 2 / 8 / 3 / 14; }\n.dstg-page [data-role=\"planning\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .75) calc(h + 108));\n}\n.dstg-page [data-role=\"operations\"] { --dstg-accent: var(--dsw-alias-state-warn-primary); }\n.dstg-page [data-role=\"tutoring\"] { --dstg-accent: var(--dsw-alias-state-success-primary); }\n.dstg-page [data-graph-node=\"code-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .77) calc(h + 78));\n}\n.dstg-page [data-graph-node=\"english-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .79) calc(h + 49));\n}\n.dstg-page [data-graph-node=\"netsec-tutor\"] { --dstg-accent: var(--dsw-alias-state-error-primary); }\n.dstg-page [data-graph-node=\"model-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .73) calc(h + 151));\n}\n.dstg-node {\n  --dstg-tint: 10%;\n  --dstg-edge-tint: 31%;\n  --dstg-top-tint: 78%;\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: clamp(4px, .65cqi, 8px);\n  width: 100%;\n  min-width: 0;\n  min-height: 46px;\n  padding: 8px clamp(5px, .9cqi, 10px);\n  border: 1px solid color-mix(in srgb, var(--dstg-accent) var(--dstg-edge-tint), var(--dsw-alias-border-l2));\n  border-top: 2px solid color-mix(in srgb, var(--dstg-accent) var(--dstg-top-tint), var(--dsw-alias-border-l2));\n  border-radius: 8px;\n  background-color: color-mix(in srgb, var(--dstg-accent) var(--dstg-tint), var(--dsw-alias-bg-layer-1));\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;\n}\n.dstg-node[data-branch=\"muted\"] { --dstg-tint: 3%; --dstg-edge-tint: 12%; --dstg-top-tint: 36%; }\n.dstg-node[data-branch=\"related\"] { --dstg-tint: 14%; --dstg-edge-tint: 48%; }\n.dstg-node[aria-pressed=\"true\"] {\n  --dstg-tint: 15%;\n  --dstg-edge-tint: 64%;\n  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dstg-accent) 25%, transparent);\n}\n.dstg-node[data-branch=\"focus\"] {\n  --dstg-tint: 21%;\n  --dstg-edge-tint: 84%;\n  --dstg-top-tint: 100%;\n  box-shadow: 0 3px 14px color-mix(in srgb, var(--dstg-accent) 19%, transparent);\n}\n@property --dstg-motion-angle {\n  syntax: \"<angle>\";\n  inherits: false;\n  initial-value: 0deg;\n}\n.dstg-node::before, .dstg-node::after {\n  content: \"\";\n  position: absolute;\n  inset: -1px;\n  box-sizing: border-box;\n  border-radius: inherit;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 220ms ease;\n  animation-play-state: paused;\n}\n.dstg-node::before {\n  padding: 2px;\n  background: conic-gradient(from var(--dstg-motion-angle), transparent 0deg 168deg,\n    color-mix(in srgb, var(--dstg-accent) 32%, transparent) 211deg,\n    var(--dstg-accent) 298deg,\n    color-mix(in srgb, var(--dstg-accent) 66%, var(--dsw-alias-label-primary)) 330deg,\n    transparent 360deg);\n  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  mask-composite: exclude;\n  animation: dstg-travel 2.65s linear infinite paused;\n}\n.dstg-node::after {\n  border: 2px solid var(--dsw-alias-state-warn-primary);\n  animation: dstg-attention 2.3s ease-in-out infinite paused;\n}\n.dstg-node[data-motion=\"running\"]::before,\n.dstg-node[data-motion=\"waiting\"]::after { opacity: 1; animation-play-state: running; }\n@keyframes dstg-travel { to { --dstg-motion-angle: 360deg; } }\n@keyframes dstg-attention {\n  0%, 100% {\n    border-color: var(--dsw-alias-state-warn-primary);\n    box-shadow: 0 0 10px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);\n  }\n  50% {\n    border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, transparent);\n    box-shadow: 0 0 3px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);\n  }\n}\n.dstg-node-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 13px;\n  font-weight: 650;\n}\n.dstg-network > .dstg-node .dstg-node-title { font-size: 14px; }\n.dstg-node-count {\n  flex: none;\n  min-inline-size: 2ch;\n  text-align: end;\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n}\n.dstg-graph-cell { display: grid; gap: 12px; min-width: 0; }\n.dstg-subjects, .dstg-other-nodes, .dstg-sessions { margin: 0; padding: 0; list-style: none; }\n.dstg-subjects, .dstg-other-nodes {\n  display: grid;\n  grid-template-columns: repeat(6, minmax(0, 1fr));\n  gap: 10px;\n}\n.dstg-subjects { grid-area: 3 / 1 / 4 / -1; row-gap: 16px; column-gap: 18px; }\n.dstg-subject { display: grid; min-width: 0; }\n.dstg-page [data-graph-node=\"python-tutor\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .75) calc(h + 115));\n}\n.dstg-page [data-graph-node=\"mind-companion\"] {\n  --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .69) calc(h + 186));\n}\n.dstg-page [data-graph-node=\"competition-coach\"] {\n  --dstg-accent: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-state-error-primary));\n}\n.dstg-other {\n  display: grid;\n  gap: 7px;\n  padding: 10px var(--dstg-graph-inset) 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n.dstg-other h3 { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 550; }\n\n.dstg-comms { container-type: inline-size; }\n.dstg-comms-header {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 10px;\n  padding: 9px 14px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n.dstg-comms-header h2 { margin: 0; font-size: 14px; font-weight: 650; scroll-margin-block-start: 12px; }\n.dstg-comms-scope { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; color: var(--dsw-alias-label-secondary); }\n.dstg-comms-action {\n  padding: 4px 7px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 5px;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n.dstg-comms-list { margin: 0; padding: 0 14px; list-style: none; }\n.dstg-comms-list[data-expanded] {\n  max-block-size: clamp(8rem, 32dvh, 16rem);\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  scrollbar-gutter: stable;\n}\n.dstg-comms-row { padding: 6px 0; font-size: 13px; line-height: 1.45; }\n.dstg-comms-row + .dstg-comms-row { border-top: 1px solid var(--dsw-alias-border-l1); }\n.dstg-comms-line {\n  display: grid;\n  grid-template-columns: 6ch minmax(7.8rem, 0.19fr) minmax(0, 1fr);\n  align-items: baseline;\n  gap: 2px 10px;\n}\n.dstg-comms-list[data-expanded] .dstg-comms-line { grid-template-columns: 11ch minmax(7.8rem, 0.19fr) minmax(0, 1fr); }\n.dstg-comms-line :is(time, .dstg-comms-date) { color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }\n.dstg-comms-direction { font-weight: 550; }\n.dstg-comms-line :is(.dstg-comms-direction, .dstg-comms-message) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-comms-list[data-expanded] :is(.dstg-comms-direction, .dstg-comms-message) { white-space: normal; overflow-wrap: anywhere; }\n.dstg-comms-evidence { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-comms-evidence ul { flex-basis: 100%; margin: 0 0 3px; padding-inline-start: 18px; overflow-wrap: anywhere; }\n.dstg-comms-source { overflow-wrap: anywhere; }\n.dstg-comms-status { margin: 7px 14px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-comms:focus-visible, .dstg-comms :is(button, ul, h3):focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.dstg-study-heading {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n.dstg-study-views {\n  display: inline-flex;\n  flex-wrap: wrap;\n  gap: 2px;\n  padding: 2px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n.dstg-study-views button {\n  padding: 4px 9px;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  cursor: pointer;\n}\n.dstg-study-views button[aria-pressed='true'] {\n  border-color: var(--dsw-alias-border-l2);\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 650;\n}\n.dstg-tasks[data-expanded][data-detail-open] { max-block-size: clamp(12rem, 45dvh, 25rem); }\n.dstg-task-entry { padding-block: 0; }\n.dstg-task-row {\n  display: grid;\n  grid-template-columns: 5ch minmax(2rem, max-content) minmax(0, 1fr) auto auto;\n  align-items: center;\n  gap: 4px 10px;\n  box-sizing: border-box;\n  min-height: 35px;\n  padding-block: 6px;\n}\n.dstg-task-row > time { color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }\n.dstg-task-subject { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }\n.dstg-task-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-task-entry[data-active] .dstg-task-summary { white-space: normal; overflow-wrap: anywhere; font-weight: 650; }\n.dstg-task-states { display: flex; justify-content: end; flex-wrap: wrap; gap: 4px; }\n.dstg-task-state {\n  padding: 1px 5px;\n  border-radius: 4px;\n  color: var(--dsw-alias-label-secondary);\n  background: var(--dsw-alias-bg-layer-2);\n  font-size: 11px;\n  white-space: nowrap;\n}\n.dstg-task-state[data-state='checked'] { color: var(--dsw-alias-state-success-primary); }\n.dstg-task-state:is([data-state='reissue'], [data-state='expired']) { color: var(--dsw-alias-state-warn-primary); }\n.dstg-task-locate { justify-self: end; white-space: nowrap; }\n.dstg-task-locate[aria-expanded='true'] { border-color: var(--dsw-alias-brand-primary); }\n.dstg-task-detail {\n  display: grid;\n  gap: 8px;\n  margin: 0 0 7px;\n  padding: 9px 11px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n  overflow-wrap: anywhere;\n}\n.dstg-task-description { margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }\n.dstg-task-evidence { display: grid; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; }\n.dstg-task-description + .dstg-task-evidence { border-top: 1px solid var(--dsw-alias-border-l2); padding-block-start: 7px; }\n.dstg-task-attribution { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; }\n.dstg-task-attribution strong, .dstg-task-attribution button { color: var(--dsw-alias-label-primary); }\n.dstg-task-note { margin: 0; }\n@media (hover: hover) {\n  .dstg-study-views button:hover, .dstg-task-locate:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }\n}\n@container (max-width: 520px) {\n  .dstg-task-row { grid-template-columns: 5ch minmax(0, 1fr) auto; }\n  .dstg-task-summary { grid-column: 1 / 3; grid-row: 2; }\n  .dstg-task-locate { grid-column: 3; grid-row: 2; }\n}\n@container (max-width: 520px) {\n  .dstg-comms-list .dstg-comms-line,\n  .dstg-comms-list[data-expanded] .dstg-comms-line { grid-template-columns: auto minmax(0, 1fr); }\n  .dstg-comms-message { grid-column: 1 / -1; }\n}\n\n.dstg-details {\n  box-sizing: border-box;\n  max-block-size: max(12rem, calc(100dvh - max(24px, var(--dsh-frame-top-clearance, 0px)) - 10rem));\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  scrollbar-gutter: stable;\n  scroll-margin-block: 12px;\n  scroll-padding-block-start: 4.5rem;\n}\n.dstg-details .dstg-panel-header {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 1;\n  display: grid;\n  gap: 3px;\n  padding: 10px 11px 9px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n  background: var(--dsw-alias-bg-layer-1);\n}\n.dstg-details .dstg-panel-header h2 { overflow-wrap: anywhere; font-size: 15px; }\n.dstg-preset { padding: 8px; }\n.dstg-rail-hint { margin: 0; padding: 10px 11px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.5; }\n.dstg-workspace-title {\n  display: flex;\n  align-items: baseline;\n  gap: 7px;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n  font-size: 13px;\n  font-weight: 600;\n}\n.dstg-workspace-title .dstg-meta { flex: none; }\n.dstg-workspace-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.dstg-meta { color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 400; }\n.dstg-empty { margin: 8px 4px 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }\n.dstg-sessions { margin-top: 4px; }\n.dstg-session + .dstg-session { border-top: 1px solid var(--dsw-alias-border-l1); }\n.dstg-open {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: 100%;\n  min-height: 38px;\n  padding: 7px 9px;\n  border: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  text-align: start;\n  cursor: pointer;\n}\n.dstg-open:disabled { cursor: default; color: var(--dsw-alias-label-secondary); }\n.dstg-session-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.dstg-open::before {\n  content: \"\";\n  position: absolute;\n  inset-inline-start: 1px;\n  inset-block: calc(50% - 7px);\n  inline-size: 3px;\n  border-radius: 2px;\n  background: var(--dsw-alias-brand-primary);\n  opacity: 0;\n  transition: opacity 220ms ease, background-color 220ms ease;\n  pointer-events: none;\n}\n.dstg-open[data-motion]::before { opacity: 1; }\n.dstg-open[data-motion=\"waiting\"]::before { background: var(--dsw-alias-state-warn-primary); }\n.dstg-arrow { flex: none; color: var(--dsw-alias-label-secondary); }\n.dstg-page :is(.dstg-node, .dstg-open, .dstg-close, .dstg-details):focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n.dstg-open:focus-visible { outline-offset: -2px; }\n@media (hover: hover) {\n  .dstg-open:not(:disabled):hover, .dstg-close:hover { background: var(--dsw-alias-bg-layer-2); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .dstg-node, .dstg-node::before, .dstg-node::after, .dstg-connections, .dstg-branch-focus { transition: none; animation: none; }\n  .dstg-node::before { background: var(--dstg-accent); }\n}\n@container (max-width: 860px) {\n  .dstg-dashboard { grid-template-columns: minmax(0, 1fr); }\n}\n@container (max-width: 995px) {\n  .dstg-subjects, .dstg-other-nodes { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n}\n@container (max-width: 650px) {\n  .dstg-network { --dstg-compact-branches: 1; }\n  .dstg-subjects, .dstg-other-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 6cqi, 36px); }\n}\n@container (max-width: 560px) {\n  .dstg-network { row-gap: 29px; padding-block: 19px; }\n  .dstg-network > [data-graph-node=\"planning\"] { grid-column: 2 / 10; }\n  .dstg-network > [data-graph-node=\"operations\"] { grid-column: 12 / 20; }\n  .dstg-network > [data-graph-node=\"tutoring\"] { grid-column: 6 / 16; }\n  .dstg-mark { width: 21px; height: 21px; }\n  .dstg-node-count { font-size: 11px; }\n}\n";
     const headerStyles = ".dstg-header-task-trigger,\n.dstg-header-task-dismiss {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-inline-size: 28px;\n  block-size: 28px;\n  padding-inline: 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 12px;\n  white-space: nowrap;\n  cursor: pointer;\n}\n.dstg-header-task-trigger:is(:hover, [aria-expanded='true']),\n.dstg-header-task-dismiss:hover {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-2);\n}\n.dstg-header-task-trigger:focus-visible,\n.dstg-header-task-popover :is(button, summary):focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n.dstg-header-task-icon {\n  display: none;\n  gap: 2px;\n  flex: none;\n  inline-size: 14px;\n}\n.dstg-header-task-icon > span {\n  display: grid;\n  grid-template-columns: 2px 1fr;\n  gap: 3px;\n}\n.dstg-header-task-icon > span::before,\n.dstg-header-task-icon > span::after {\n  content: '';\n  block-size: 2px;\n  border-radius: 1px;\n  background: currentColor;\n}\n.dstg-header-task-count { font-variant-numeric: tabular-nums; }\n@container (max-width: 540px) {\n  .dstg-header-task-label { display: none; }\n  .dstg-header-task-icon { display: inline-grid; }\n}\n.dstg-header-task-popover {\n  display: none;\n  box-sizing: border-box;\n  position: fixed;\n  inset: max(54px, calc(var(--dsh-frame-overlay-top, 0px) + 34px)) 12px auto auto;\n  inline-size: min(24rem, calc(100% - 24px));\n  max-block-size: min(26rem, calc(100dvh - 120px));\n  margin: 0;\n  padding: 0;\n  overflow: auto;\n  overscroll-behavior: contain;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.5;\n}\n.dstg-header-task-popover:popover-open { display: block; }\n@supports (top: anchor(bottom)) {\n  .dstg-header-task-popover {\n    top: calc(anchor(bottom, 48px) + 6px);\n    right: clamp(12px, anchor(right, 12px), max(12px, calc(100% - 24rem - 12px)));\n  }\n}\n.dstg-header-task-head {\n  position: sticky;\n  inset-block-start: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px 5px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n  background: var(--dsw-alias-bg-layer-1);\n}\n.dstg-header-task-head h2 { margin: 0; font-size: 14px; font-weight: 650; }\n.dstg-header-task-dismiss { font-size: 17px; }\n.dstg-header-task-body { padding: 8px 12px 10px; }\n.dstg-header-task-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 4px 8px;\n  margin-block-end: 4px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n.dstg-header-task-state { color: var(--dsw-alias-state-warn-primary); }\n.dstg-header-task-list { margin: 0; padding: 0; list-style: none; }\n.dstg-header-task-list > li + li { border-top: 1px solid var(--dsw-alias-border-l1); }\n.dstg-header-task-list summary {\n  padding: 6px 4px;\n  border-radius: 5px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  cursor: pointer;\n}\n.dstg-header-task-list summary:hover { background: var(--dsw-alias-bg-layer-2); }\n.dstg-header-task-list details[open] summary {\n  font-weight: 650;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.dstg-header-task-description { margin: 4px 0; overflow-wrap: anywhere; white-space: pre-wrap; }\n.dstg-header-task-source,\n.dstg-header-task-status {\n  margin: 4px 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\n.dstg-header-task-empty { margin: 5px 0; font-weight: 550; }\n";
 
-    const TUTOR_SUBJECTS = ['code-tutor', 'python-tutor', 'english-tutor', 'math-tutor', 'netsec-tutor', 'model-tutor'];
+    const STUDY_OVERVIEW_ROUTE = 'study-overview/bindings';
     const OTHER_SUBJECTS = ['mind-companion', 'competition-coach'];
-    const OVERVIEW_SUBJECTS = [...TUTOR_SUBJECTS, ...OTHER_SUBJECTS];
-    const STUDY_OVERVIEW_GLOBAL = '__DSH_STUDY_OVERVIEW_BINDINGS__';
+    const RESERVED_SUBJECT_IDS = new Set([
+      'planning', 'tutoring', 'operations', 'other', 'study-planner', 'cordis', 'constructor', 'prototype',
+    ]);
 
     // Keep POSIX paths case-sensitive while accepting either separator on Windows.
     function normalizedWorkspacePath(value) {
@@ -291,12 +294,11 @@ window.__ModuleLoader__.load({
       if (subjects !== undefined && (!subjects || typeof subjects !== 'object' || Array.isArray(subjects))) {
         throw new Error('Study overview subjects must be a map of subject bindings.');
       }
-      for (const id of Object.keys(subjects ?? {})) {
-        if (!OVERVIEW_SUBJECTS.includes(id)) throw new Error(`Unknown study overview subject: ${id}`);
-      }
       const usedPaths = new Set();
-      const bound = Object.fromEntries(OVERVIEW_SUBJECTS.filter(id => Object.hasOwn(subjects ?? {}, id)).map(id => {
-        const input = subjects[id];
+      const bound = Object.fromEntries(Object.entries(subjects ?? {}).map(([id, input]) => {
+        if (!/^[a-z][a-z0-9-]*$/u.test(id) || RESERVED_SUBJECT_IDS.has(id)) {
+          throw new Error(`Invalid study overview subject key: ${id}`);
+        }
         const folder = input?.folder?.trim?.();
         const preset = input?.preset?.trim?.();
         if (!folder || folder === '.' || folder === '..' || /[\\/:\u0000-\u001f]/u.test(folder) || /[. ]$/u.test(folder)) {
@@ -306,7 +308,7 @@ window.__ModuleLoader__.load({
         const key = workspacePathKey(studyPathJoin(root, folder));
         if (usedPaths.has(key)) throw new Error('Study overview subjects must use distinct folders.');
         usedPaths.add(key);
-        return [id, { folder, preset }];
+        return [id, { folder, preset, ...((input.metadataOnly === true || id === 'netsec-tutor') && { metadataOnly: true }) }];
       }));
       let ops;
       if (operations !== undefined) {
@@ -327,15 +329,14 @@ window.__ModuleLoader__.load({
     }
 
     function studyGroupSpecs(bindings) {
-      const subjectSpecs = ids => ids.filter(id => Object.hasOwn(bindings.subjects, id)).map(id => {
-        const { folder, preset } = bindings.subjects[id];
-        return { id, folder, presetId: preset, path: studyPathJoin(bindings.studyRoot, folder) };
-      });
+      const subjects = Object.entries(bindings.subjects).map(([id, { folder, preset }]) => ({
+        id, folder, presetId: preset, path: studyPathJoin(bindings.studyRoot, folder),
+      }));
       const operations = bindings.operations;
       return {
         planning: [{ id: 'study-planner', presetId: 'study-planner', path: bindings.studyRoot }],
-        tutoring: subjectSpecs(TUTOR_SUBJECTS),
-        other: subjectSpecs(OTHER_SUBJECTS),
+        tutoring: subjects.filter(group => !OTHER_SUBJECTS.includes(group.id)),
+        other: subjects.filter(group => OTHER_SUBJECTS.includes(group.id)),
         operations: operations ? [{ id: 'cordis', presetId: operations.preset, path: operations.workspace, sessionId: operations.sessionId }] : [],
       };
     }
@@ -362,17 +363,21 @@ window.__ModuleLoader__.load({
       const workspaces = workspacesReady(workspaceList) ? workspaceList.items : [];
       const workspacesByPath = new Map(workspaces.map(workspace => [workspacePathKey(workspace.path), workspace]));
       const archived = new Set(workspaceList.archivedSessionIds);
-      const sessionIds = sessionList.phase === 'ready' ? sessionList.ids : [];
+      const sessionOrder = new Map((sessionList.phase === 'ready' ? sessionList.ids : []).map((id, index) => [id, index]));
+      const groups = studyGroupSpecs(bindings);
+      const presetUse = new Map();
+      for (const spec of [...groups.tutoring, ...groups.other]) {
+        presetUse.set(spec.presetId, (presetUse.get(spec.presetId) ?? 0) + 1);
+      }
 
-      return Object.entries(studyGroupSpecs(bindings)).map(([id, specs]) => ({
+      return Object.entries(groups).map(([id, specs]) => ({
         id,
         groups: specs.map(spec => {
           const preset = presetsById.get(spec.presetId);
           const workspace = workspacesByPath.get(workspacePathKey(spec.path));
-          const members = new Set(workspace?.sessionIds);
           const sessions = [];
-          for (const sessionId of sessionIds) {
-            if (!members.has(sessionId)) continue;
+          for (const sessionId of workspace?.sessionIds ?? []) {
+            if (!sessionOrder.has(sessionId)) continue;
             const row = sessionList.byId[sessionId];
             if (!row || row.origin === 'subagent') continue;
             if (spec.sessionId ? sessionId !== spec.sessionId : sessionId === bindings.operations?.sessionId) continue;
@@ -380,7 +385,8 @@ window.__ModuleLoader__.load({
               sessions.push({ id: sessionId, title: row.displayTitle || sessionId, archived: archived.has(sessionId) });
             }
           }
-          return { id: spec.id, folder: spec.folder, preset, workspace, sessions };
+          sessions.sort((a, b) => sessionOrder.get(a.id) - sessionOrder.get(b.id));
+          return { id: spec.id, folder: spec.folder, preset, sharedPreset: presetUse.get(spec.presetId) > 1, workspace, sessions };
         }),
       }));
     }
@@ -461,7 +467,7 @@ window.__ModuleLoader__.load({
       const rows = entries.filter(entry => entry.kind === 'task').flatMap(task => {
         const archiveDate = archives.get(task.subject);
         const freshness = weeklyTaskFreshness(task, archiveDate, today);
-        if (task.subject === 'netsec-tutor') {
+        if (task.metadataOnly || task.subject === 'netsec-tutor') {
           if (!task.total || (mode === 'pending' && task.checked === task.total)) return [];
           return [{ id: task.id, task, archiveDate, freshness }];
         }
@@ -536,7 +542,7 @@ window.__ModuleLoader__.load({
       return { status: 'missing', limited, denied, failed };
     }
 
-    function coordinationSources(selection, root, folders) {
+    function coordinationSources(selection, root, folders, bindings = {}) {
       const base = root.endsWith('/') ? root : `${root}/`;
       const notice = {
         kind: 'notice', owner: 'study-planner', path: `${base}变更记录.md`, source: '变更记录.md', limit: 24,
@@ -544,16 +550,17 @@ window.__ModuleLoader__.load({
       const englishFolder = folders['english-tutor'];
       const englishNorm = englishFolder ? [studyFile('guideline', 'english-tutor', englishFolder, '单词复习站规范.md', 8)] : [];
       const subjects = Object.entries(folders).filter(([id]) => id !== 'mind-companion');
-      const receiptSubjects = subjects.filter(([id]) => id !== 'netsec-tutor');
+      const metadataOnly = id => id === 'netsec-tutor' || bindings[id]?.metadataOnly === true;
+      const receiptSubjects = subjects.filter(([id]) => !metadataOnly(id));
 
       function studyFile(kind, subject, folder, name, limit, from) {
         const source = `${folder}/${name}`;
-        return { kind, subject, owner: subject, source, path: `${base}${source}`, limit, from };
+        return { kind, subject, owner: subject, source, path: `${base}${source}`, limit, from, metadataOnly: metadataOnly(subject) };
       }
       function coordinationFiles([subject, folder]) {
         return [
-          studyFile('task', subject, folder, '本周任务.md', subject === 'netsec-tutor' ? 32 : TASK_FILE_LINE_LIMIT),
-          studyFile('feedback', subject, folder, '学习档案.md', subject === 'netsec-tutor' ? 5 : 80),
+          studyFile('task', subject, folder, '本周任务.md', metadataOnly(subject) ? 32 : TASK_FILE_LINE_LIMIT),
+          studyFile('feedback', subject, folder, '学习档案.md', metadataOnly(subject) ? 5 : 80),
         ];
       }
       function receiptFiles(subject, from) {
@@ -573,7 +580,7 @@ window.__ModuleLoader__.load({
       if (Object.hasOwn(folders, selection)) {
         const receipts = selection === 'netsec-tutor'
           ? receiptFiles('python-tutor', folders[selection])
-          : receiptFiles(selection);
+          : metadataOnly(selection) ? [] : receiptFiles(selection);
         return [
           ...coordinationFiles([selection, folders[selection]]), ...receipts,
           ...(selection === 'english-tutor' ? englishNorm : []), notice,
@@ -641,7 +648,7 @@ window.__ModuleLoader__.load({
         const date = documentDate(lines, TASK_ISSUED, lines.length);
         const basis = documentDate(lines, TASK_BASIS, lines.length);
         const items = weeklyTaskItems(lines);
-        const metadataOnly = spec.subject === 'netsec-tutor';
+        const metadataOnly = spec.metadataOnly || spec.subject === 'netsec-tutor';
         const explicitNoTask = items.length === 0 && page.eof ? lines.map(line =>
           line.trim().replace(/^[-*+]\s+/, '').replace(/^\*\*([^*]+)\*\*/u, '$1'),
         ).find(line => /^本周无(?:任务|\s*MVE)(?:\s*[:：]\s*\S.*)?$/u.test(line)) : undefined;
@@ -663,7 +670,7 @@ window.__ModuleLoader__.load({
         if (!date && !items.length && !preview && !explicitNoTask) return [];
         return [entry(date, {
           basis, partial: !page.eof, total: items.length, checked: items.filter(item => item.checked).length,
-          items: metadataOnly ? [] : items,
+          metadataOnly, items: metadataOnly ? [] : items,
           noTask: Boolean(explicitNoTask),
           noTaskNote: explicitNoTask && !metadataOnly
             ? plainStudyLine(explicitNoTask.replace(/^本周无(?:任务|\s*MVE)\s*[:：]?\s*/u, '')) : '',
@@ -689,7 +696,7 @@ window.__ModuleLoader__.load({
       if (spec.kind === 'feedback') {
         const date = documentDate(lines, ARCHIVE_UPDATED);
         if (!date) return [];
-        const excerpts = spec.subject === 'netsec-tutor' ? [] : feedbackExcerpt(lines).map(line => trimStudyLine(line, 210));
+        const excerpts = spec.metadataOnly || spec.subject === 'netsec-tutor' ? [] : feedbackExcerpt(lines).map(line => trimStudyLine(line, 210));
         return [entry(date, { preview: excerpts[0], excerpts })];
       }
 
@@ -800,9 +807,9 @@ window.__ModuleLoader__.load({
       });
     }
 
-    function coordinationFileReads(selection, root, folders) {
+    function coordinationFileReads(selection, root, folders, subjects) {
       const files = new Map();
-      for (const spec of coordinationSources(selection, root, folders)) {
+      for (const spec of coordinationSources(selection, root, folders, subjects)) {
         let file = files.get(spec.path);
         if (!file) {
           file = { path: spec.path, owner: spec.owner, limit: spec.limit, specs: [] };
@@ -863,7 +870,7 @@ window.__ModuleLoader__.load({
       useSessionAccess, useResource, readStudyFile, readEvents, onConnectionReset, openSession,
     }) {
       const folders = React.useMemo(() => studyFolders(bindings), [bindings]);
-      const files = React.useMemo(() => coordinationFileReads(selection, bindings.studyRoot, folders), [selection, bindings.studyRoot, folders]);
+      const files = React.useMemo(() => coordinationFileReads(selection, bindings.studyRoot, folders, bindings.subjects), [selection, bindings, folders]);
       const owners = React.useMemo(() => Array.from(new Set(files.map(file => file.owner))), [files]);
       const [readers, setReaders] = React.useState({});
       const selectReader = React.useCallback((owner, id, allowed) => {
@@ -1117,11 +1124,13 @@ window.__ModuleLoader__.load({
       })));
     }
 
-    function ConversationTaskEntry({ bindings, sessionId, useSessions, useWorkspaces, useSessionAccess, ...props }) {
+    function ConversationTaskEntry({ useBindings, refreshBindings, sessionId, useSessions, useWorkspaces, useSessionAccess, ...props }) {
       const presetId = useSessions(snapshot => {
         const row = snapshot.byId?.[sessionId];
         return row?.origin === 'subagent' ? undefined : row?.projectionValues?.agentPreset;
       });
+      const { bindings } = useBindings();
+      React.useEffect(() => { if (presetId) void refreshBindings(); }, [presetId, sessionId, refreshBindings]);
       const subject = useWorkspaces(snapshot => taskSubjectForSession(snapshot, sessionId, presetId, bindings));
       const canRead = useSessionAccess(sessionId, 'workspaceFiles/read');
       if (!subject || !canRead || !props.readStudyFile) return null;
@@ -1131,7 +1140,7 @@ window.__ModuleLoader__.load({
     }
 
     function ConversationTaskPopover({ bindings, subject, sessionId, t, useSessionAccess, useResource, readStudyFile }) {
-      const files = React.useMemo(() => coordinationSources(subject, bindings.studyRoot, studyFolders(bindings))
+      const files = React.useMemo(() => coordinationSources(subject, bindings.studyRoot, studyFolders(bindings), bindings.subjects)
         .filter(spec => spec.kind === 'task' || spec.kind === 'feedback')
         .map(spec => {
           const bounded = spec.kind === 'feedback' ? { ...spec, limit: Math.min(8, spec.limit) } : spec;
@@ -1300,6 +1309,25 @@ window.__ModuleLoader__.load({
       return [[startX, startY], [startX, endY - bend], [side ? startX : endX, side ? endY : endY - bend], [endX, endY]];
     }
 
+    function studyGraphCurves(bounds, source, target, from, to, compact, subjectsTop) {
+      if (from !== 'tutoring' || target.top <= subjectsTop + 1) {
+        return [studyConnectionCurve(bounds, source, target, from, to, compact)];
+      }
+      const x = source.left + source.width / 2 - bounds.left;
+      const y = source.bottom - bounds.top;
+      const targetX = target.left + target.width / 2 - bounds.left;
+      const targetY = target.top - bounds.top;
+      const shelf = targetY - 8;
+      const bend = Math.sign(targetX - x) * 7;
+      const turn = [x, shelf - 7];
+      const across = [x + bend, shelf];
+      return [
+        [[x, y], [x, y], turn, turn],
+        [turn, [x, shelf - 3], [x + bend / 2, shelf], across],
+        [across, [targetX, shelf], [targetX, shelf], [targetX, targetY]],
+      ];
+    }
+
     function studySignalScene(diagram, network, canvas) {
       const bounds = canvas.getBoundingClientRect();
       const context = canvas.getContext('2d');
@@ -1353,7 +1381,7 @@ window.__ModuleLoader__.load({
           return [studyConnectionCurve(scene.bounds, box, hub, id, 'tutoring', scene.compact).reverse()];
         }
         if (OTHER_SUBJECTS.includes(id)) return studyOtherBranch(scene, hub, box);
-        return [studyConnectionCurve(scene.bounds, hub, box, 'tutoring', id, scene.compact)];
+        return studyGraphCurves(scene.bounds, hub, box, 'tutoring', id, scene.compact, scene.subjects.top);
       }
 
       const reversed = hubToNode(from, fromBox).reverse().map(curve => curve.reverse());
@@ -1544,8 +1572,8 @@ window.__ModuleLoader__.load({
     }
 
     function groupTitle(group, t) {
-      if (group.id === 'code-tutor' || group.id === 'python-tutor') {
-        return `${group.folder} · ${group.preset?.name || t(group.id)}`;
+      if (group.sharedPreset) {
+        return group.preset?.name ? `${group.folder} · ${group.preset.name}` : group.folder;
       }
       return group.preset?.name || group.folder || t(group.id);
     }
@@ -1570,7 +1598,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function usePresetRoster(allowed, remote, onConnectionReset) {
+    function usePresetRoster(allowed, remote, onConnectionReset, bindingRevision) {
       const [roster, setRoster] = React.useState(EMPTY_ROSTER);
       React.useEffect(() => {
         if (!allowed) {
@@ -1595,7 +1623,7 @@ window.__ModuleLoader__.load({
         const unsubscribe = onConnectionReset(load);
         void load();
         return () => { ++requested; unsubscribe(); };
-      }, [allowed, remote, onConnectionReset]);
+      }, [allowed, remote, onConnectionReset, bindingRevision]);
       return allowed ? roster : EMPTY_ROSTER;
     }
 
@@ -1639,6 +1667,7 @@ window.__ModuleLoader__.load({
 
       const canvasStyle = window.getComputedStyle(canvas);
       const compact = canvasStyle.getPropertyValue('--dstg-compact-branches').trim() === '1';
+      const subjectsTop = canvas.parentElement.querySelector('.dstg-subjects').getBoundingClientRect().top;
       const neutral = canvasStyle.color;
       const mark = focusLayer ? nodes.get(activeNode)?.querySelector('.dstg-mark') : null;
       const focusColor = mark ? window.getComputedStyle(mark).color : neutral;
@@ -1647,13 +1676,15 @@ window.__ModuleLoader__.load({
       for (const edge of connections) {
         const hot = touchesNode(edge, activeNode);
         if (focusLayer && !hot) continue;
-        const source = nodes.get(edge.from).getBoundingClientRect();
-        const target = nodes.get(edge.to).getBoundingClientRect();
-        const [start, controlA, controlB, end] = studyConnectionCurve(bounds, source, target, edge.from, edge.to, compact);
+        const source = nodes.get(edge.from)?.getBoundingClientRect();
+        const target = nodes.get(edge.to)?.getBoundingClientRect();
+        if (!source || !target) continue;
+        const curves = studyGraphCurves(bounds, source, target, edge.from, edge.to, compact, subjectsTop);
+        const end = curves.at(-1)[3];
 
         context.beginPath();
-        context.moveTo(...start);
-        context.bezierCurveTo(...controlA, ...controlB, ...end);
+        context.moveTo(...curves[0][0]);
+        for (const [, controlA, controlB, point] of curves) context.bezierCurveTo(...controlA, ...controlB, ...point);
         if (focusLayer) {
           context.globalAlpha = 0.18;
           context.lineWidth = 5;
@@ -1728,12 +1759,13 @@ window.__ModuleLoader__.load({
       });
       function groupNode(group, role) {
         const count = known ? group.sessions.length : undefined;
-        const programming = group.id === 'code-tutor' || group.id === 'python-tutor';
+        const markKey = `${group.id}Mark`;
+        const mark = Object.hasOwn(dictionaries.zh, markKey) ? t(markKey) : Array.from(group.folder).slice(0, 2).join('');
         return h('li', { key: group.id, className: 'dstg-subject' },
           h(OverviewNode, {
             ...interaction, ...nodeAppearance(group.id), id: group.id, role, title: groupTitle(group, t),
-            label: programming ? group.preset?.name || group.folder : undefined,
-            mark: t(`${group.id}Mark`), count,
+            label: group.sharedPreset ? group.folder : undefined,
+            mark, count,
             countLabel: count !== undefined ? t('sessionCount', { count }) : undefined,
           }),
         );
@@ -1766,15 +1798,17 @@ window.__ModuleLoader__.load({
 
     function ConfiguredOverview({
       bindings, t, useSessions, useSessionStatus, useWorkspaces, useSessionAccess, useRemoteAccess, useResource,
-      readPresets, readStudyFile, readEvents, onConnectionReset, openSession, close,
+      readPresets, readStudyFile, readEvents, onConnectionReset, openSession, close, refreshBindings,
     }) {
       const allowed = useRemoteAccess('agentPresets/list');
-      const roster = usePresetRoster(allowed, readPresets, onConnectionReset);
+      const roster = usePresetRoster(allowed, readPresets, onConnectionReset, bindings.revision);
       const sessionList = useSessions(wholeSnapshot);
       const sessionStatuses = useSessionStatus(wholeSnapshot);
       const workspaceList = useWorkspaces(wholeSnapshot);
       const roles = React.useMemo(() => buildOverview(roster.rows, sessionList, workspaceList, bindings), [roster, sessionList, workspaceList, bindings]);
-      const [selection, setSelection] = React.useState('planning');
+      const [requestedSelection, setSelection] = React.useState('planning');
+      const selection = roles.some(role => (role.id === requestedSelection && (role.id !== 'operations' || role.groups.length))
+        || role.groups.some(group => group.id === requestedSelection)) ? requestedSelection : 'planning';
       const [preferredView, setPreferredView] = React.useState('pending');
       const detailsRef = React.useRef(null);
       const graphRef = React.useRef(null);
@@ -1835,6 +1869,7 @@ window.__ModuleLoader__.load({
                 h('div', null, h('dt', null, t('presetCountLabel')), h('dd', null, roster.status === 'ready' ? presetCount : '—')),
                 h('div', null, h('dt', null, t('sessionCountLabel')), h('dd', null, known ? sessionCount : '—')),
               ),
+              h('button', { className: 'dstg-close', type: 'button', onClick: refreshBindings }, t('commsRefresh')),
               h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
             ),
           ),
@@ -1846,7 +1881,7 @@ window.__ModuleLoader__.load({
                 selection, known, t, ...activity, onSelect: select,
               }),
               h(CoordinationPanel, {
-                key: selection, bindings, selection, sessionsBySubject, title, t, state: coordinationState,
+                key: `${bindings.revision}:${selection}`, bindings, selection, sessionsBySubject, title, t, state: coordinationState,
                 preferredView, onViewChange: setPreferredView,
                 useSessionAccess, useResource, readStudyFile, readEvents, onConnectionReset, openSession,
               }),
@@ -1872,35 +1907,77 @@ window.__ModuleLoader__.load({
     }
 
     function Overview(props) {
-      if (props.bindings) return h(ConfiguredOverview, props);
-      const { t, close } = props;
+      const snapshot = props.useBindings();
+      const workspaceKey = props.useWorkspaces(snapshot => snapshot.items.map(workspace => `${workspace.id}:${workspace.sessionIds.length}`).join(';'));
+      React.useEffect(() => { void props.refreshBindings(); }, [props.refreshBindings, workspaceKey]);
+      React.useEffect(() => {
+        window.addEventListener('focus', props.refreshBindings);
+        return () => window.removeEventListener('focus', props.refreshBindings);
+      }, [props.refreshBindings]);
+      if (snapshot.bindings) return h(ConfiguredOverview, { ...props, bindings: snapshot.bindings });
+      const { t, close, refreshBindings } = props;
       return h('div', { className: 'dstg-page' },
         h('style', null, styles),
         h('div', { className: 'dstg-inner' },
           h('section', { className: 'dstg-panel', 'aria-labelledby': `${PANEL}:setup-title` },
             h('header', { className: 'dstg-panel-header' },
               h('h1', { id: `${PANEL}:setup-title` }, t('title')),
-              h('p', null, t('overviewNotBound')),
-              h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
+              h('p', { role: 'status' }, t(snapshot.status === 'loading' ? 'loading' : snapshot.status === 'error' ? 'overviewUnavailable' : 'overviewNotBound')),
+              h('div', { className: 'dstg-header-actions' },
+                h('button', { className: 'dstg-close', type: 'button', onClick: refreshBindings }, t('commsRefresh')),
+                h('button', { className: 'dstg-close', type: 'button', onClick: close }, t('close')),
+              ),
             ),
           ),
         ),
       );
     }
 
-    function readOverviewBindings() {
-      const value = globalThis[STUDY_OVERVIEW_GLOBAL];
-      if (!value || typeof value.revision !== 'string' || !/^[a-f0-9]{64}$/u.test(value.revision)) return null;
-      try {
-        const bindings = normalizeStudyBindings(value);
-        if (!bindings) return null;
-        const timeZone = typeof value.timeZone === 'string' ? value.timeZone : undefined;
-        // Constructing the formatter here rejects invalid time zones before mounting.
-        new Intl.DateTimeFormat('sv-SE', { timeZone });
-        return { ...bindings, revision: value.revision, timeZone };
-      } catch {
-        return null;
+    function decodeOverviewBindings(value) {
+      if (value === null) return null;
+      if (typeof value?.revision !== 'string' || !/^[a-f0-9]{64}$/u.test(value.revision)) throw new Error('Invalid study overview revision');
+      const bindings = normalizeStudyBindings(value);
+      if (!bindings) throw new Error('Missing study overview bindings');
+      const timeZone = typeof value.timeZone === 'string' ? value.timeZone : undefined;
+      new Intl.DateTimeFormat('sv-SE', { timeZone });
+      return { ...bindings, revision: value.revision, timeZone };
+    }
+
+    function studyBindingStore(ctx) {
+      const lifetime = new AbortController();
+      const listeners = new Set();
+      let snapshot = { status: 'loading', bindings: null };
+      let pending;
+      function publish(status, bindings) {
+        if (lifetime.signal.aborted || (status === snapshot.status && bindings?.revision === snapshot.bindings?.revision)) return;
+        snapshot = { status, bindings };
+        for (const listener of listeners) listener();
       }
+      function refreshBindings() {
+        if (lifetime.signal.aborted) return;
+        pending ??= (async () => {
+          try {
+            const transport = globalThis.__DSH_TRANSPORT__;
+            const options = { method: 'GET', signal: lifetime.signal };
+            const response = transport?.fetch ? await transport.fetch(STUDY_OVERVIEW_ROUTE, options)
+              : await fetch(STUDY_OVERVIEW_ROUTE, options);
+            if (!response.ok) throw new Error('Study overview is unavailable');
+            const { bindings } = await response.json();
+            publish('ready', decodeOverviewBindings(bindings));
+          } catch {
+            publish('error', null);
+          }
+        })().finally(() => { pending = undefined; });
+        return pending;
+      }
+      const subscribe = listener => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      };
+      const getSnapshot = () => snapshot;
+      ctx.on('connection/reset', () => { if (listeners.size > 0) void refreshBindings(); });
+      ctx.effect(() => () => lifetime.abort(), `${PACKAGE}: study overview bindings`);
+      return { refreshBindings, useBindings: () => React.useSyncExternalStore(subscribe, getSnapshot) };
     }
 
     return {
@@ -1912,8 +1989,9 @@ window.__ModuleLoader__.load({
         const { layout } = ctx;
         ctx.effect(() => ctx.locale.register(NS, dictionaries), `${PACKAGE}: dictionaries`);
         const t = ctx.locale.bind(NS);
+        const bindings = studyBindingStore(ctx);
         const face = {
-          bindings: readOverviewBindings(),
+          ...bindings,
           readPresets: ctx.remote.agentPresets,
           readStudyFile: ctx.remote.workspaceFiles && ((sessionId, path, limit, signal) =>
             ctx.remote.workspaceFiles.read(sessionId, path, { limit }, signal)),
@@ -1926,7 +2004,7 @@ window.__ModuleLoader__.load({
         };
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities', id: `${PACKAGE}:weekly-tasks`, order: -6,
-          locale: NS, inject: () => ({ bindings: face.bindings, readStudyFile: face.readStudyFile }),
+          locale: NS, inject: () => ({ ...bindings, readStudyFile: face.readStudyFile }),
         }, ConversationTaskEntry));
         ctx.slots.inject('main', function* () {
           yield ctx.slots.register({ name: 'main', key: PANEL, locale: NS, inject: () => face }, Overview);

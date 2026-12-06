@@ -1,7 +1,8 @@
-export const TUTOR_SUBJECTS = ['code-tutor', 'python-tutor', 'english-tutor', 'math-tutor', 'netsec-tutor', 'model-tutor'];
-export const OTHER_SUBJECTS = ['mind-companion', 'competition-coach'];
-export const OVERVIEW_SUBJECTS = [...TUTOR_SUBJECTS, ...OTHER_SUBJECTS];
-export const STUDY_OVERVIEW_GLOBAL = '__DSH_STUDY_OVERVIEW_BINDINGS__';
+export const STUDY_OVERVIEW_ROUTE = 'study-overview/bindings';
+const OTHER_SUBJECTS = ['mind-companion', 'competition-coach'];
+const RESERVED_SUBJECT_IDS = new Set([
+  'planning', 'tutoring', 'operations', 'other', 'study-planner', 'cordis', 'constructor', 'prototype',
+]);
 
 // Keep POSIX paths case-sensitive while accepting either separator on Windows.
 function normalizedWorkspacePath(value) {
@@ -39,12 +40,11 @@ export function normalizeStudyBindings(config = {}) {
   if (subjects !== undefined && (!subjects || typeof subjects !== 'object' || Array.isArray(subjects))) {
     throw new Error('Study overview subjects must be a map of subject bindings.');
   }
-  for (const id of Object.keys(subjects ?? {})) {
-    if (!OVERVIEW_SUBJECTS.includes(id)) throw new Error(`Unknown study overview subject: ${id}`);
-  }
   const usedPaths = new Set();
-  const bound = Object.fromEntries(OVERVIEW_SUBJECTS.filter(id => Object.hasOwn(subjects ?? {}, id)).map(id => {
-    const input = subjects[id];
+  const bound = Object.fromEntries(Object.entries(subjects ?? {}).map(([id, input]) => {
+    if (!/^[a-z][a-z0-9-]*$/u.test(id) || RESERVED_SUBJECT_IDS.has(id)) {
+      throw new Error(`Invalid study overview subject key: ${id}`);
+    }
     const folder = input?.folder?.trim?.();
     const preset = input?.preset?.trim?.();
     if (!folder || folder === '.' || folder === '..' || /[\\/:\u0000-\u001f]/u.test(folder) || /[. ]$/u.test(folder)) {
@@ -54,7 +54,7 @@ export function normalizeStudyBindings(config = {}) {
     const key = workspacePathKey(studyPathJoin(root, folder));
     if (usedPaths.has(key)) throw new Error('Study overview subjects must use distinct folders.');
     usedPaths.add(key);
-    return [id, { folder, preset }];
+    return [id, { folder, preset, ...((input.metadataOnly === true || id === 'netsec-tutor') && { metadataOnly: true }) }];
   }));
   let ops;
   if (operations !== undefined) {
@@ -75,15 +75,14 @@ function studyFolders(bindings) {
 }
 
 export function studyGroupSpecs(bindings) {
-  const subjectSpecs = ids => ids.filter(id => Object.hasOwn(bindings.subjects, id)).map(id => {
-    const { folder, preset } = bindings.subjects[id];
-    return { id, folder, presetId: preset, path: studyPathJoin(bindings.studyRoot, folder) };
-  });
+  const subjects = Object.entries(bindings.subjects).map(([id, { folder, preset }]) => ({
+    id, folder, presetId: preset, path: studyPathJoin(bindings.studyRoot, folder),
+  }));
   const operations = bindings.operations;
   return {
     planning: [{ id: 'study-planner', presetId: 'study-planner', path: bindings.studyRoot }],
-    tutoring: subjectSpecs(TUTOR_SUBJECTS),
-    other: subjectSpecs(OTHER_SUBJECTS),
+    tutoring: subjects.filter(group => !OTHER_SUBJECTS.includes(group.id)),
+    other: subjects.filter(group => OTHER_SUBJECTS.includes(group.id)),
     operations: operations ? [{ id: 'cordis', presetId: operations.preset, path: operations.workspace, sessionId: operations.sessionId }] : [],
   };
 }
@@ -110,17 +109,21 @@ export function buildOverview(presets, sessionList, workspaceList, bindings) {
   const workspaces = workspacesReady(workspaceList) ? workspaceList.items : [];
   const workspacesByPath = new Map(workspaces.map(workspace => [workspacePathKey(workspace.path), workspace]));
   const archived = new Set(workspaceList.archivedSessionIds);
-  const sessionIds = sessionList.phase === 'ready' ? sessionList.ids : [];
+  const sessionOrder = new Map((sessionList.phase === 'ready' ? sessionList.ids : []).map((id, index) => [id, index]));
+  const groups = studyGroupSpecs(bindings);
+  const presetUse = new Map();
+  for (const spec of [...groups.tutoring, ...groups.other]) {
+    presetUse.set(spec.presetId, (presetUse.get(spec.presetId) ?? 0) + 1);
+  }
 
-  return Object.entries(studyGroupSpecs(bindings)).map(([id, specs]) => ({
+  return Object.entries(groups).map(([id, specs]) => ({
     id,
     groups: specs.map(spec => {
       const preset = presetsById.get(spec.presetId);
       const workspace = workspacesByPath.get(workspacePathKey(spec.path));
-      const members = new Set(workspace?.sessionIds);
       const sessions = [];
-      for (const sessionId of sessionIds) {
-        if (!members.has(sessionId)) continue;
+      for (const sessionId of workspace?.sessionIds ?? []) {
+        if (!sessionOrder.has(sessionId)) continue;
         const row = sessionList.byId[sessionId];
         if (!row || row.origin === 'subagent') continue;
         if (spec.sessionId ? sessionId !== spec.sessionId : sessionId === bindings.operations?.sessionId) continue;
@@ -128,7 +131,8 @@ export function buildOverview(presets, sessionList, workspaceList, bindings) {
           sessions.push({ id: sessionId, title: row.displayTitle || sessionId, archived: archived.has(sessionId) });
         }
       }
-      return { id: spec.id, folder: spec.folder, preset, workspace, sessions };
+      sessions.sort((a, b) => sessionOrder.get(a.id) - sessionOrder.get(b.id));
+      return { id: spec.id, folder: spec.folder, preset, sharedPreset: presetUse.get(spec.presetId) > 1, workspace, sessions };
     }),
   }));
 }

@@ -53,6 +53,25 @@ function studyConnectionCurve(bounds, source, target, from, to, compact) {
   return [[startX, startY], [startX, endY - bend], [side ? startX : endX, side ? endY : endY - bend], [endX, endY]];
 }
 
+function studyGraphCurves(bounds, source, target, from, to, compact, subjectsTop) {
+  if (from !== 'tutoring' || target.top <= subjectsTop + 1) {
+    return [studyConnectionCurve(bounds, source, target, from, to, compact)];
+  }
+  const x = source.left + source.width / 2 - bounds.left;
+  const y = source.bottom - bounds.top;
+  const targetX = target.left + target.width / 2 - bounds.left;
+  const targetY = target.top - bounds.top;
+  const shelf = targetY - 8;
+  const bend = Math.sign(targetX - x) * 7;
+  const turn = [x, shelf - 7];
+  const across = [x + bend, shelf];
+  return [
+    [[x, y], [x, y], turn, turn],
+    [turn, [x, shelf - 3], [x + bend / 2, shelf], across],
+    [across, [targetX, shelf], [targetX, shelf], [targetX, targetY]],
+  ];
+}
+
 function studySignalScene(diagram, network, canvas) {
   const bounds = canvas.getBoundingClientRect();
   const context = canvas.getContext('2d');
@@ -106,7 +125,7 @@ function studySignalPath(scene, from, to) {
       return [studyConnectionCurve(scene.bounds, box, hub, id, 'tutoring', scene.compact).reverse()];
     }
     if (OTHER_SUBJECTS.includes(id)) return studyOtherBranch(scene, hub, box);
-    return [studyConnectionCurve(scene.bounds, hub, box, 'tutoring', id, scene.compact)];
+    return studyGraphCurves(scene.bounds, hub, box, 'tutoring', id, scene.compact, scene.subjects.top);
   }
 
   const reversed = hubToNode(from, fromBox).reverse().map(curve => curve.reverse());

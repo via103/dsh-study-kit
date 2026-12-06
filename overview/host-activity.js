@@ -18,7 +18,7 @@ const MUTATION_TOOLS = ['write', 'edit']
 function studyActivityScope(bindings) {
   const groups = studyGroupSpecs(bindings)
   const rootPath = workspacePathKey(bindings.studyRoot)
-  const subjects = [...groups.tutoring, ...groups.other].filter(group => group.id !== 'netsec-tutor')
+  const subjects = [...groups.tutoring, ...groups.other].filter(group => !bindings.subjects[group.id].metadataOnly);
   const subjectByPath = new Map(subjects.map(group => [workspacePathKey(group.path), group.id]))
   const presets = new Map([['planning', 'study-planner'], ...subjects.map(group => [group.id, group.presetId])])
   if (bindings.operations) presets.set('operations', bindings.operations.preset)

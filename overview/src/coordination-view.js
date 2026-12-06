@@ -84,9 +84,9 @@ function StudyFileReaderCandidate({ session, owner, candidates, index, useSessio
   });
 }
 
-function coordinationFileReads(selection, root, folders) {
+function coordinationFileReads(selection, root, folders, subjects) {
   const files = new Map();
-  for (const spec of coordinationSources(selection, root, folders)) {
+  for (const spec of coordinationSources(selection, root, folders, subjects)) {
     let file = files.get(spec.path);
     if (!file) {
       file = { path: spec.path, owner: spec.owner, limit: spec.limit, specs: [] };
@@ -147,7 +147,7 @@ function CoordinationPanel({
   useSessionAccess, useResource, readStudyFile, readEvents, onConnectionReset, openSession,
 }) {
   const folders = React.useMemo(() => studyFolders(bindings), [bindings]);
-  const files = React.useMemo(() => coordinationFileReads(selection, bindings.studyRoot, folders), [selection, bindings.studyRoot, folders]);
+  const files = React.useMemo(() => coordinationFileReads(selection, bindings.studyRoot, folders, bindings.subjects), [selection, bindings, folders]);
   const owners = React.useMemo(() => Array.from(new Set(files.map(file => file.owner))), [files]);
   const [readers, setReaders] = React.useState({});
   const selectReader = React.useCallback((owner, id, allowed) => {

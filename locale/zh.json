@@ -5,7 +5,8 @@
   },
   "copy": {
     "title": "一人教研组总览",
-    "overviewNotBound": "尚未关联工作区。请按套件说明填写 study-overview 的学习根和学科绑定，再重启 DSH。",
+    "overviewNotBound": "先在学习目录里开启一个「总规划」会话，总览会自动关联学习工作区。",
+    "overviewUnavailable": "暂时无法读取学习工作区，请刷新。",
     "description": "查看教研组各岗位的分工和关联会话。",
     "relationship": "岗位关系",
     "relationshipHint": "点击卡片查看任务、沟通和会话。卡片右侧数字为关联会话数。",

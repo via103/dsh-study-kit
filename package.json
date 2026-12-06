@@ -25,7 +25,8 @@
     "new-subject.mjs", "new-companion.mjs", "run-all.mjs", "study-doctor.mjs", "failure-modes.json",
     "docs/DESIGN.md", "specs/*.md", "templates/word-review-app.js", "templates/word-review.template.html",
     "test/README.md", "test/*.mjs", "tools/*.mjs",
-    "overview/build.mjs", "overview/host-activity.js", "overview/src/*.js", "overview/src/*.css",
+    "overview/build.mjs", "overview/discovery.js", "overview/host-overview.js", "overview/host-activity.js",
+    "overview/src/*.js", "overview/src/*.css",
     "overview/dist/client.js", "locale/en.json", "locale/zh.json", "icon.svg"
   ],
   "dsh": {

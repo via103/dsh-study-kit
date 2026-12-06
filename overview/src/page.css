@@ -246,7 +246,7 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
-.dstg-subjects { grid-area: 3 / 1 / 4 / -1; }
+.dstg-subjects { grid-area: 3 / 1 / 4 / -1; row-gap: 16px; column-gap: 18px; }
 .dstg-subject { display: grid; min-width: 0; }
 .dstg-page [data-graph-node="python-tutor"] {
   --dstg-accent: oklch(from var(--dsw-alias-state-success-primary) l calc(c * .75) calc(h + 115));
@@ -488,7 +488,10 @@
 @container (max-width: 860px) {
   .dstg-dashboard { grid-template-columns: minmax(0, 1fr); }
 }
-@container (max-width: 940px) {
+@container (max-width: 995px) {
+  .dstg-subjects, .dstg-other-nodes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 650px) {
   .dstg-network { --dstg-compact-branches: 1; }
   .dstg-subjects, .dstg-other-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 6cqi, 36px); }
 }
